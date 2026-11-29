@@ -114,10 +114,10 @@ html.br-booting #salon-mobile,html.br-booting #salon-desktop-v1{visibility:hidde
    }else ready();
  }
  const script=document.createElement('script');
- script.src=desktop?'desktop.js?v=beauty-lab-review-v3':'mobile.js?v=beauty-lab-review-v3';
+ script.src=desktop?'desktop.js?v=beauty-lab-responsive-v6':'mobile.js?v=beauty-lab-responsive-v6';
  script.async=false;script.onload=()=>{
    const runtime=document.createElement('script');
-   runtime.src='site-runtime.js?v=beauty-lab-review-v3';
+   runtime.src='site-runtime.js?v=beauty-lab-responsive-v6';
    runtime.async=false;runtime.onload=loaded;
    runtime.onerror=()=>{if(closed)error.classList.add('is-visible')};
    document.body.appendChild(runtime);
