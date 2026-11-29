@@ -279,7 +279,7 @@ def check(browser, width, height, mobile, language):
                 assert master_link_style["underline"] >= 1 and master_link_style["color"] == "rgb(101, 91, 82)" and "→" in master_link_style["arrow"], (direction["id"],master_link_style)
             if direction["id"] == "direction-1":
                 master_air = overlay.locator('[data-tanem-service-id="service-001"]')
-                assert re.sub(r"\\s+","",master_air.locator(".tanem-service-price").inner_text()) == ("от17000₽" if language=="ru" else "from17000₽")
+                assert re.sub(r"\s+","",master_air.locator(".tanem-service-price").inner_text()) == ("от17000₽" if language=="ru" else "from17000₽")
             overlay.locator("#stdMasterPageClose" if desktop else ".tn22-back").click()
             if desktop:
                 page.wait_for_function("!document.querySelector('#stdMasterOverlay').classList.contains('open')")
