@@ -72,9 +72,13 @@ def check(browser, width, height, mobile, language):
         hero_box = hero.bounding_box()
         title_box = page.locator("#tn13Top .tn22-title").bounding_box()
         work_box = page.locator("#tn13Top .tn22-worklink").bounding_box()
-        portfolio_box = page.locator("#tn13Portfolio").bounding_box()
+        portfolio_section = page.locator("#tn13Portfolio")
+        portfolio_box = portfolio_section.bounding_box() if data["media"]["portfolio"] else None
         assert abs(hero_box["height"]-height) <= 2, (width,height,hero_box)
-        assert portfolio_box["y"] >= height-1, (width,height,portfolio_box)
+        if data["media"]["portfolio"]:
+            assert portfolio_box is not None and portfolio_box["y"] >= height-1, (width,height,portfolio_box)
+        else:
+            assert portfolio_box is None and portfolio_section.is_hidden(), (width,height,portfolio_box)
         assert work_box["y"]+work_box["height"] <= hero_box["height"]-7, (width,height,work_box,hero_box)
         assert abs((title_box["x"]+title_box["width"]/2)-(hero_box["x"]+hero_box["width"]/2)) <= 2, (width,height,title_box,hero_box)
         nav_style = page.locator(".tn23-section-nav").evaluate("(e)=>({overflowY:getComputedStyle(e).overflowY,touchAction:getComputedStyle(e).touchAction})")
