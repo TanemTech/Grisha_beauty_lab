@@ -212,10 +212,39 @@ function updateThemeChrome(){const visit=document.getElementById('tn13Visit');co
 function revealActiveNavButton(btn){const navRect=sectionNav.getBoundingClientRect(),btnRect=btn.getBoundingClientRect(),pad=10;let delta=0;if(btnRect.right>navRect.right-pad)delta=btnRect.right-(navRect.right-pad);else if(btnRect.left<navRect.left+pad)delta=btnRect.left-(navRect.left+pad);if(Math.abs(delta)>1)sectionNav.scrollBy({left:delta,behavior:'smooth'})}
 function setActiveSection(id){if(!id)return;activeSection=id;const btn=sectionNav.querySelector(`[data-section="${id}"]`);if(!btn)return;sectionNav.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===btn));revealActiveNavButton(btn)}
 let navScrollToken=0;
-function releaseNavTarget(token){if(token!==navScrollToken)return;clearTimeout(navUnlockTimer);navUnlockTimer=0;navTargetLock=null;updateSectionNav()}
-function scrollSectionFromNav(id){clearTimeout(navUnlockTimer);const token=++navScrollToken;if(id==='tn13Portfolio'){navTargetLock=null;setActiveSection('tn13Portfolio');const top=Math.max(0,window.scrollY+hero.getBoundingClientRect().top);window.scrollTo({top,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}const el=document.getElementById(id);if(!el)return;navTargetLock=id;setActiveSection(id);const top=Math.max(0,window.scrollY+el.getBoundingClientRect().top-sectionNav.offsetHeight+1);const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;window.scrollTo({top,behavior:reduced?'auto':'smooth'});if(reduced||Math.abs(window.scrollY-top)<2){requestAnimationFrame(()=>releaseNavTarget(token));return}const onScrollEnd=()=>{const target=document.getElementById(id);if(target&&Math.abs(target.getBoundingClientRect().top-(sectionNav.offsetHeight-1))<=8)releaseNavTarget(token)};window.addEventListener('scrollend',onScrollEnd,{once:true,passive:true});navUnlockTimer=setTimeout(()=>releaseNavTarget(token),3200)}
+let navScrollEndListener=null;
+function clearNavTarget(){
+  clearTimeout(navUnlockTimer);
+  if(navScrollEndListener)window.removeEventListener('scrollend',navScrollEndListener);
+  navScrollEndListener=null;
+  navTargetLock=null;
+}
+function releaseNavTarget(token){
+  if(token!==navScrollToken)return;
+  clearNavTarget();
+  updateSectionNav();
+}
+function scrollSectionFromNav(id){
+  const target=document.getElementById(id==='tn13Portfolio'?'tn13Top':id);
+  if(!target)return;
+  clearNavTarget();
+  const token=++navScrollToken;
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const offset=id==='tn13Portfolio'?0:sectionNav.offsetHeight-1;
+  const maxScroll=Math.max(0,document.scrollingElement.scrollHeight-document.scrollingElement.clientHeight);
+  const top=Math.min(maxScroll,Math.max(0,window.scrollY+target.getBoundingClientRect().top-offset));
+  setActiveSection(id);
+  if(id!=='tn13Portfolio'){
+    navTargetLock=id;
+    navScrollEndListener=()=>{if(Math.abs(window.scrollY-top)<=2)releaseNavTarget(token)};
+    window.addEventListener('scrollend',navScrollEndListener,{passive:true});
+    navUnlockTimer=setTimeout(()=>releaseNavTarget(token),3200);
+  }
+  window.scrollTo({top,behavior:reduced?'instant':'smooth'});
+  if(reduced||Math.abs(window.scrollY-top)<=2)requestAnimationFrame(()=>releaseNavTarget(token));
+}
 sectionNav.querySelectorAll('[data-section]').forEach(b=>b.onclick=()=>scrollSectionFromNav(b.dataset.section));
-function updateSectionNav(){navRaf=0;if(root.querySelector('#tn13BookSheet.open,#tn13BookSheet.closing'))return;const heroPassed=window.scrollY>=Math.max(0,hero.offsetTop+hero.offsetHeight-2);updateThemeChrome();sectionNav.classList.toggle('visible',heroPassed);sectionNav.setAttribute('aria-hidden',heroPassed?'false':'true');if(!heroPassed){navTargetLock=null;clearTimeout(navUnlockTimer);if(activeSection!=='tn13Portfolio')setActiveSection('tn13Portfolio');return}if(navTargetLock){if(activeSection!==navTargetLock)setActiveSection(navTargetLock);return}const atPageBottom=window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-8;let chosen=sectionIds[0];if(atPageBottom){chosen=sectionIds[sectionIds.length-1]}else{const line=sectionNav.getBoundingClientRect().bottom+3;for(const id of sectionIds){const el=document.getElementById(id);if(!el)continue;const r=el.getBoundingClientRect();if(r.top<=line&&r.bottom>line){chosen=id;break}if(r.top<=line)chosen=id}}if(chosen!==activeSection)setActiveSection(chosen)}
+function updateSectionNav(){navRaf=0;if(root.querySelector('#tn13BookSheet.open,#tn13BookSheet.closing'))return;const heroPassed=window.scrollY>=Math.max(0,hero.offsetTop+hero.offsetHeight-2);updateThemeChrome();sectionNav.classList.toggle('visible',heroPassed);sectionNav.setAttribute('aria-hidden',heroPassed?'false':'true');if(!heroPassed){clearNavTarget();if(activeSection!=='tn13Portfolio')setActiveSection('tn13Portfolio');return}if(navTargetLock){if(activeSection!==navTargetLock)setActiveSection(navTargetLock);return}const atPageBottom=window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-8;let chosen=sectionIds[0];if(atPageBottom){chosen=sectionIds[sectionIds.length-1]}else{const line=sectionNav.getBoundingClientRect().bottom+3;for(const id of sectionIds){const el=document.getElementById(id);if(!el)continue;const r=el.getBoundingClientRect();if(r.top<=line&&r.bottom>line){chosen=id;break}if(r.top<=line)chosen=id}}if(chosen!==activeSection)setActiveSection(chosen)}
 window.addEventListener('scroll',()=>{if(!navRaf)navRaf=requestAnimationFrame(updateSectionNav)},{passive:true});window.addEventListener('resize',updateSectionNav,{passive:true});requestAnimationFrame(updateSectionNav);
 
 // PORTFOLIO

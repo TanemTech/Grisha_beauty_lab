@@ -169,7 +169,7 @@ assert(index.includes('salon-palette.css?v=beauty-lab-responsive-v7')&&mobile.in
 assert(index.includes('mobile-overrides.css?v=salon-20261129-v1')&&mobile.includes("lateCss.href='mobile-overrides.css?v=salon-20261129-v1'"),'mobile override preload and stylesheet must use the same fresh cache key');
 assert(index.includes('site-services.js?v=beauty-lab-responsive-no-desc-v8'),'updated service rendering logic must use a fresh script cache key');
 assert(index.includes('beauty-lab-mobile.css?v=beauty-lab-options-v4'),'updated mobile palette must use a fresh stylesheet cache key');
-assert(index.includes("script.src=desktop?'desktop.js?v=beauty-lab-responsive-v7':'mobile.js?v=beauty-lab-responsive-v7'")&&index.includes("runtime.src='site-runtime.js?v=beauty-lab-responsive-v7'"),'updated device and profile runtime scripts must use fresh cache keys');
+assert(index.includes("script.src=desktop?'desktop.js?v=beauty-lab-responsive-v7':'mobile.js?v=beauty-lab-responsive-v8'")&&index.includes("runtime.src='site-runtime.js?v=beauty-lab-responsive-v7'"),'updated device and profile runtime scripts must use fresh cache keys');
 assert(palette.includes('100dvh!important'),'mobile hero must follow dynamic viewport height');
 assert(mobile.includes('SITE.services.map'),'mobile services must come from the unified source');
 assert(mobile.includes("SERVICE_CATS.length===2"),'mobile must stretch exactly two service categories');

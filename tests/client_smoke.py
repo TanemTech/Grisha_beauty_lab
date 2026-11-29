@@ -260,7 +260,7 @@ def check(browser, width, height, mobile, language):
             if len(direction["serviceIds"]) > 6:
                 assert expand_all.count() == 1, direction["id"]
                 expand_all.click()
-                page.wait_for_function("(count)=>document.querySelectorAll('#tanem-master-services [data-tanem-service-id]').length===count", len(direction["serviceIds"]), timeout=5000)
+                page.wait_for_function("(count)=>document.querySelectorAll('#tanem-master-services [data-tanem-service-id]').length===count", arg=len(direction["serviceIds"]), timeout=5000)
                 full_ids = service_section.locator("[data-tanem-service-id]").evaluate_all("(els)=>els.map(e=>e.dataset.tanemServiceId)")
                 assert full_ids == direction["serviceIds"], (direction["id"],full_ids,direction["serviceIds"])
             else:
@@ -358,42 +358,64 @@ def check_motion(browser):
     hint = page.locator(".tn22-worklink").evaluate("(e)=>({name:getComputedStyle(e).animationName,duration:getComputedStyle(e).animationDuration})")
     assert hint["name"] == "tanem-gallery-hint" and "7s" in hint["duration"], hint
 
-    # The profile transition is tested with normal motion, then booking is opened
-    # from inside that profile to verify nested scroll-lock restoration.
-    page.locator("#tn13Team").scroll_into_view_if_needed()
-    master_card = page.locator('[data-mid="direction-1"]')
-    master_card.wait_for(state="visible", timeout=15000)
-    master_card.click()
-    page.locator(".tn22-master-page.open").wait_for(state="visible")
-    shell = page.locator(".tn22-master-shell")
-    master_motion = shell.evaluate("(e)=>({duration:getComputedStyle(e).transitionDuration,property:getComputedStyle(e).transitionProperty,transform:getComputedStyle(e).transform})")
-    assert "0.52s" in master_motion["duration"] and "transform" in master_motion["property"], master_motion
+    data = page.evaluate("window.TANEM_SITE_DATA")
+    # Only the actual client has clickable direction profiles. The fixture has neutral cards.
+    direction = next((member for member in data["team"] if member.get("profileType") == "direction"), None)
+    if direction:
+        # The profile transition is tested with normal motion, then booking is opened
+        # from inside that profile to verify nested scroll-lock restoration.
+        page.locator("#tn13Team").scroll_into_view_if_needed()
+        master_card = page.locator(f'[data-mid="{direction["id"]}"]')
+        master_card.wait_for(state="visible", timeout=15000)
+        master_card.click()
+        page.locator(".tn22-master-page.open").wait_for(state="visible")
+        shell = page.locator(".tn22-master-shell")
+        master_motion = shell.evaluate("(e)=>({duration:getComputedStyle(e).transitionDuration,property:getComputedStyle(e).transitionProperty,transform:getComputedStyle(e).transform})")
+        assert "0.52s" in master_motion["duration"] and "transform" in master_motion["property"], master_motion
 
-    master_air = page.locator('.tn22-master-page [data-tanem-service-id="service-001"]')
-    master_air.locator(".tanem-service-book").click()
-    panel = page.locator("#tn13BookSheet .tn13-panel")
-    page.locator("#tn13BookSheet.open").wait_for(state="visible")
-    booking_motion = panel.evaluate("(e)=>({duration:getComputedStyle(e).transitionDuration,property:getComputedStyle(e).transitionProperty,transform:getComputedStyle(e).transform})")
-    assert "0.44s" in booking_motion["duration"] and "transform" in booking_motion["property"], booking_motion
-    page.locator("#tn13BookClose").click()
-    page.wait_for_function("!document.querySelector('#tn13BookSheet').classList.contains('closing')")
-    assert page.evaluate("document.body.style.position") == "fixed" and page.evaluate("document.documentElement.style.overflow") == "hidden", "closing a nested booking sheet must keep the still-open master profile locked"
+        master_service = page.locator('.tn22-master-page .tanem-service-card')
+        master_service.locator(".tanem-service-book").first.click()
+        panel = page.locator("#tn13BookSheet .tn13-panel")
+        page.locator("#tn13BookSheet.open").wait_for(state="visible")
+        booking_motion = panel.evaluate("(e)=>({duration:getComputedStyle(e).transitionDuration,property:getComputedStyle(e).transitionProperty,transform:getComputedStyle(e).transform})")
+        assert "0.44s" in booking_motion["duration"] and "transform" in booking_motion["property"], booking_motion
+        page.locator("#tn13BookClose").click()
+        page.wait_for_function("!document.querySelector('#tn13BookSheet').classList.contains('closing')")
+        assert page.evaluate("document.body.style.position") == "fixed" and page.evaluate("document.documentElement.style.overflow") == "hidden", "closing a nested booking sheet must keep the still-open master profile locked"
 
-    page.locator(".tn22-back").click()
-    page.wait_for_function("!document.querySelector('.tn22-master-page').classList.contains('closing')")
-    assert page.evaluate("document.body.style.position") == "" and page.evaluate("document.body.style.overflow") == "" and page.evaluate("document.documentElement.style.overflow") == "", "closing the master profile must restore page scrolling"
+        page.locator(".tn22-back").click()
+        page.wait_for_function("!document.querySelector('.tn22-master-page').classList.contains('closing')")
+        assert page.evaluate("document.body.style.position") == "" and page.evaluate("document.body.style.overflow") == "" and page.evaluate("document.documentElement.style.overflow") == "", "closing the master profile must restore page scrolling"
 
-    page.locator(".tn22-port-all").click()
-    gallery = page.locator("#tn13Gallery")
-    page.locator("#tn13Gallery.open").wait_for(state="visible")
-    gallery_motion = gallery.evaluate("(e)=>({duration:getComputedStyle(e).transitionDuration,property:getComputedStyle(e).transitionProperty,transform:getComputedStyle(e).transform})")
-    assert "0.6s" in gallery_motion["duration"] and "transform" in gallery_motion["property"], gallery_motion
-    page.locator("#tn13Gallery .tn22-gallery-back").click()
-    page.wait_for_function("!document.querySelector('#tn13Gallery').classList.contains('closing')")
+    if data["media"]["portfolio"]:
+        page.locator(".tn22-port-all").click()
+        gallery = page.locator("#tn13Gallery")
+        page.locator("#tn13Gallery.open").wait_for(state="visible")
+        gallery_motion = gallery.evaluate("(e)=>({duration:getComputedStyle(e).transitionDuration,property:getComputedStyle(e).transitionProperty,transform:getComputedStyle(e).transform})")
+        assert "0.6s" in gallery_motion["duration"] and "transform" in gallery_motion["property"], gallery_motion
+        page.locator("#tn13Gallery .tn22-gallery-back").click()
+        page.wait_for_function("!document.querySelector('#tn13Gallery').classList.contains('closing')")
 
-    air = page.locator('[data-tanem-service-id="service-001"]').first
-    air.locator("summary").click()
-    page.wait_for_function("document.querySelector('[data-tanem-service-id=service-001] .tanem-options-panel').getAnimations().some(a=>a.effect&&a.effect.getTiming().duration===260)")
+    tariff_card = page.locator("#tn13Services .tanem-service-card").filter(
+        has=page.locator(".tanem-service-options")
+    ).first
+    if tariff_card.count():
+        tariff_card.locator("summary").click()
+        panel = tariff_card.locator(".tanem-options-panel")
+        assert panel.evaluate("(e)=>e.getAnimations().some(a=>a.effect?.getTiming().duration===260)")
+        panel.wait_for(state="visible")
+
+    page.locator("#tn13Reviews").scroll_into_view_if_needed()
+    visit_button = page.locator('.tn23-section-nav [data-section="tn13Visit"]')
+    visit_button.click()
+    page.wait_for_function("""() => {
+        const nav = document.querySelector('.tn23-section-nav');
+        const visit = document.querySelector('#tn13Visit').getBoundingClientRect();
+        return visit.top <= nav.getBoundingClientRect().bottom + 4
+            && nav.querySelector('[data-section=tn13Visit]').classList.contains('active');
+    }""")
+    page.evaluate("window.scrollTo(0, document.scrollingElement.scrollHeight)")
+    assert "active" in visit_button.get_attribute("class").split()
     assert not errors, errors
     context.close()
 
