@@ -51,12 +51,14 @@ def check(browser, width, height, mobile, language):
     brand = ".std-header-brand-main" if desktop else ".tn22-title"
     must_equal(page.locator(brand), data["salon"]["name"][language], "brand")
     rating_selector = "#salonDesktopAbout .dct-about-rating" if desktop else "#tn38About .tn42-rating"
-    page.wait_for_function("(selector)=>{const n=document.querySelector(selector);const score=n?.querySelector('strong')?.textContent.trim()||'';return !!n&&/[0-9]/.test(score)&&n.textContent.includes('994')}", arg=rating_selector, timeout=5000)
+    page.wait_for_function("(selector)=>{const n=document.querySelector(selector),score=n?.querySelector('strong'),r=score?.getBoundingClientRect();return !!n&&!!score&&/[0-9]/.test(score.textContent.trim())&&n.textContent.includes('994')&&!!r&&r.width>0&&r.height>0}", arg=rating_selector, timeout=5000)
     rating = page.locator(rating_selector)
     rating_star = rating.locator(".dct-about-rating-star" if desktop else ".tn42-rating-star")
-    score_text = re.sub(r"\s+", "", rating.locator("strong").inner_text()).replace(",", ".")
+    score_text = re.sub(r"\s+", "", rating.locator("strong").text_content() or "").replace(",", ".")
+    score_geometry = rating.locator("strong").evaluate("(e)=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return {display:s.display,visibility:s.visibility,opacity:parseFloat(s.opacity),width:r.width,height:r.height}}")
     assert score_text in ("5", "5.0"), (language, score_text)
-    assert "994" in rating.locator("span:last-child").inner_text()
+    assert score_geometry["display"] != "none" and score_geometry["visibility"] != "hidden" and score_geometry["opacity"] > 0 and score_geometry["width"] > 0 and score_geometry["height"] > 0, score_geometry
+    assert "994" in rating.locator("span:last-child").text_content()
     assert rating_star.evaluate("(e)=>getComputedStyle(e).color") == "rgb(228, 173, 53)"
     if not desktop:
         hero = page.locator("#tn13Top")
