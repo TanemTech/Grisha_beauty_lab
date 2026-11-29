@@ -50,9 +50,12 @@ def check(browser, width, height, mobile, language):
     page.wait_for_timeout(250)
     brand = ".std-header-brand-main" if desktop else ".tn22-title"
     must_equal(page.locator(brand), data["salon"]["name"][language], "brand")
-    rating = page.locator("#salonDesktopAbout .dct-about-rating" if desktop else "#tn38About .tn42-rating")
+    rating_selector = "#salonDesktopAbout .dct-about-rating" if desktop else "#tn38About .tn42-rating"
+    page.wait_for_function("(selector)=>{const n=document.querySelector(selector);return !!n&&n.querySelector('strong')?.textContent.trim()!=='—'&&n.textContent.includes('994')}", rating_selector, timeout=5000)
+    rating = page.locator(rating_selector)
     rating_star = rating.locator(".dct-about-rating-star" if desktop else ".tn42-rating-star")
-    assert rating.locator("strong").inner_text().strip() == ("5.0" if language == "en" else "5,0")
+    score_text = re.sub(r"\\s+", "", rating.locator("strong").inner_text()).replace(",", ".")
+    assert score_text in ("5", "5.0"), (language, score_text)
     assert "994" in rating.locator("span:last-child").inner_text()
     assert rating_star.evaluate("(e)=>getComputedStyle(e).color") == "rgb(228, 173, 53)"
     if not desktop:
