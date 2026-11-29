@@ -140,6 +140,7 @@ const index=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const desktop=fs.readFileSync(path.join(root,'desktop.js'),'utf8');
 const mobile=fs.readFileSync(path.join(root,'mobile.js'),'utf8');
 const runtime=fs.readFileSync(path.join(root,'site-runtime.js'),'utf8');
+const palette=fs.readFileSync(path.join(root,'salon-palette.css'),'utf8');
 assert(index.indexOf('site-data.js')<index.indexOf("desktop?'desktop.js"),'site-data.js must load before either UI bundle');
 assert(index.includes('site-runtime.js'),'the production hydration runtime must load');
 assert(index.includes("matchMedia('(min-width:1024px)').matches"),'wide touch devices must use the desktop layout');
@@ -147,7 +148,14 @@ assert(index.includes('(hover:hover) and (pointer:fine), (min-width:1024px)'),'w
 assert(desktop.includes('SITE.services.filter'),'desktop services must come from the unified source');
 assert(!desktop.includes('desktopGalleryLimits')&&!desktop.includes('items.slice(0,limit)'),
   'desktop gallery must render every configured photo without category limits');
-assert(desktop.includes('DESKTOP_SERVICE_TABS.length<=5'),'desktop must stretch All plus up to four real categories');
+assert(desktop.includes('DESKTOP_SERVICE_TABS.length<=5'),'desktop must retain compact tabs for short category lists');
+assert(desktop.includes('SITE.services.length<=25')&&desktop.includes("SHOW_ALL_SERVICE_TAB?['Все']:[]"),'desktop must hide All above 25 services');
+const showAllServicesTab=count=>count<=25;
+assert.equal(showAllServicesTab(25),true,'25 services must retain All');
+assert.equal(showAllServicesTab(26),false,'26 services must hide All');
+assert(palette.includes("content:'→'")&&palette.includes('transform:rotate(90deg)!important'),'tariff disclosure arrow must point right then down');
+assert(palette.includes('overflow-y:hidden!important')&&palette.includes('touch-action:pan-x!important'),'floating mobile nav must scroll horizontally only');
+assert(palette.includes('100dvh!important'),'mobile hero must follow dynamic viewport height');
 assert(mobile.includes('SITE.services.map'),'mobile services must come from the unified source');
 assert(mobile.includes("SERVICE_CATS.length===2"),'mobile must stretch exactly two service categories');
 assert(!mobile.includes('SERVICE_CATS.length>0&&SERVICE_CATS.length<=4'),'mobile must not use the old 1-4 compact-grid rule');

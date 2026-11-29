@@ -50,6 +50,30 @@ def check(browser, width, height, mobile, language):
     page.wait_for_timeout(250)
     brand = ".std-header-brand-main" if desktop else ".tn22-title"
     must_equal(page.locator(brand), data["salon"]["name"][language], "brand")
+    rating = page.locator("#salonDesktopAbout .dct-about-rating" if desktop else "#tn38About .tn42-rating")
+    rating_star = rating.locator(".dct-about-rating-star" if desktop else ".tn42-rating-star")
+    assert rating.locator("strong").inner_text().strip() == ("5.0" if language == "en" else "5,0")
+    assert "994" in rating.locator("span:last-child").inner_text()
+    assert rating_star.evaluate("(e)=>getComputedStyle(e).color") == "rgb(228, 173, 53)"
+    if not desktop:
+        hero = page.locator("#tn13Top")
+        hero_box = hero.bounding_box()
+        title_box = page.locator("#tn13Top .tn22-title").bounding_box()
+        work_box = page.locator("#tn13Top .tn22-worklink").bounding_box()
+        portfolio_box = page.locator("#tn13Portfolio").bounding_box()
+        assert abs(hero_box["height"]-height) <= 2, (width,height,hero_box)
+        assert portfolio_box["y"] >= height-1, (width,height,portfolio_box)
+        assert work_box["y"]+work_box["height"] <= hero_box["height"]-7, (width,height,work_box,hero_box)
+        assert abs((title_box["x"]+title_box["width"]/2)-(hero_box["x"]+hero_box["width"]/2)) <= 2, (width,height,title_box,hero_box)
+        nav_style = page.locator(".tn23-section-nav").evaluate("(e)=>({overflowY:getComputedStyle(e).overflowY,touchAction:getComputedStyle(e).touchAction})")
+        assert nav_style == {"overflowY":"hidden","touchAction":"pan-x"}, nav_style
+        page.locator("#tn13Top .tn22-menu").click()
+        nav_box = page.locator("#salon-mobile .tn22-navpop.open").bounding_box()
+        assert nav_box["x"] <= 1 and nav_box["width"] >= width-2, (width,height,nav_box)
+        page.locator("#tn13Top .tn22-menu").click()
+        page.wait_for_timeout(80)
+        overflow = page.evaluate("({document:document.documentElement.scrollWidth,viewport:window.innerWidth})")
+        assert overflow["document"] <= overflow["viewport"]+1, (width,height,overflow)
     if desktop:
         assert page.locator(".std-header-brand-main img").count() == 0, "Desktop header must always use one-line text branding"
     if desktop and data.get("media", {}).get("hero"):
@@ -60,6 +84,15 @@ def check(browser, width, height, mobile, language):
     cards = page.locator("#stdServiceList .dct-service-card" if desktop
                          else "#tn13Services .tn31-service-row")
     assert 0 < cards.count() <= len(data["services"]), "Wrong number of service cards"
+    if desktop:
+        category_tabs = page.locator("#stdServiceTabs [data-service-category]")
+        category_labels = category_tabs.evaluate_all("(els)=>els.map(e=>e.dataset.serviceCategory)")
+        real_categories = [cat for cat in data["categoryOrder"] if any(service["category"] == cat for service in data["services"])]
+        if len(data["services"]) > 25:
+            assert "Все" not in category_labels and category_labels[0] == real_categories[0], category_labels
+            assert category_tabs.first.get_attribute("aria-selected") == "true"
+        else:
+            assert category_labels[0] == "Все", category_labels
     team_section = page.locator("#salonDesktopTeam" if desktop else "#tn13Team")
     reviews_section = page.locator("#salonDesktopReviews" if desktop else "#tn13Reviews")
     assert not team_section.is_hidden(), "Team is a permanent structural section"
@@ -107,8 +140,8 @@ def check(browser, width, height, mobile, language):
         before = air.evaluate(position)
         title_button = air.evaluate("(e)=>{const t=e.querySelector('.tanem-service-title').getBoundingClientRect(),s=e.querySelector('.tanem-options-label').getBoundingClientRect();return {left:Math.abs(s.left-t.left),gap:s.top-t.bottom}}")
         assert title_button["left"] <= 2 and -2 <= title_button["gap"] <= 14, title_button
-        assert air.locator("summary").evaluate("(e)=>parseFloat(getComputedStyle(e).borderTopWidth)>0")
-        assert air.locator(".tanem-options-label").evaluate("(e)=>parseFloat(getComputedStyle(e).borderBottomWidth)===0&&parseFloat(getComputedStyle(e,'::after').borderRightWidth)>0")
+        assert air.locator("summary").evaluate("(e)=>getComputedStyle(e).borderTopStyle==='none'&&getComputedStyle(e).backgroundColor==='rgba(0, 0, 0, 0)'")
+        assert air.locator(".tanem-options-label").evaluate("(e)=>parseFloat(getComputedStyle(e).borderBottomWidth)>=1&&getComputedStyle(e,'::after').content.includes('→')")
         price_center = air.evaluate("(e)=>{const a=e.getBoundingClientRect(),p=e.querySelector('.tanem-service-price').getBoundingClientRect();return Math.abs((a.top+a.bottom-p.top-p.bottom)/2)}")
         assert air.locator(".tanem-service-description p").inner_text().strip()
         air.locator("summary").click()
@@ -158,7 +191,7 @@ def check(browser, width, height, mobile, language):
         assert overlay.locator("[data-master-gallery]").count()==1
         master_options=overlay.locator(".tanem-service-options")
         if master_options.count():
-            assert master_options.first.locator(".tanem-options-label").evaluate("(e)=>parseFloat(getComputedStyle(e,'::after').borderRightWidth)>0")
+            assert master_options.first.locator(".tanem-options-label").evaluate("(e)=>getComputedStyle(e,'::after').content.includes('→')")
         overlay.locator("#stdMasterPageClose" if desktop else ".tn22-back").click()
         if not desktop:
             page.wait_for_function("!document.querySelector('.tn22-master-page').classList.contains('closing')")
@@ -204,8 +237,9 @@ def main():
         try:
             for case in [(1366, 900, False, "ru"), (1366, 900, False, "en"),
                          (1366, 900, False, "hy"), (390, 844, True, "ru"),
-                         (390, 844, True, "en"), (390, 844, True, "hy"),
-                         (1180, 820, True, "ru")]:
+                         (390, 844, True, "en"), (390, 844, True, "hy"), (430, 932, True, "ru"),
+                         (402, 874, True, "ru"), (844, 390, True, "ru"),
+                         (932, 430, True, "ru"), (1180, 820, True, "ru")]:
                 check(browser, *case)
         finally:
             browser.close()
