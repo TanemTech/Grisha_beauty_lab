@@ -9,7 +9,6 @@
     tg:{book:'Сабт шудан',options:'Вариантҳо ва нархҳо',length:'Нарх аз рӯи дарозӣ',more:'Муфассал',less:'Пӯшидан',min:'дақ',hour:'соат'}
   };
   const words=lang=>labels[lang]||labels.ru;
-  const description=(service,lang)=>localize(service.description,lang).trim(); // Data helper retained for integrations; descriptions are not rendered in service cards.
   const localize=(value,lang)=>typeof value==='string'?value:(value?.[lang]??value?.ru??value?.en??'');
   const byId=new Map((data?.services||[]).map(service=>[service.id,service]));
   const language=()=>global.TANEM_REGION?.resolve(document.body?.dataset.brLang||document.documentElement.lang||data.defaultLocale)||'ru';
@@ -17,6 +16,7 @@
   const normalizePrice=value=>String(value||'').trim().replace(/[\u00a0\u202f]/g,' ')
     .replace(/^(?:от|from)\s+([\d ]+)\s+(?:до|to)\s+([\d ]+)\s*([₽֏€$£])$/iu,'$1–$2 $3')
     .replace(/([\d ])\s*[–—-]\s*(?=\d)/u,'$1–').replace(/ +/g,' ');
+  const description=(service,lang)=>localize(service.description,lang).trim();
   function duration(value,lang){
     const raw=localize(value,lang),m=raw.match(/^(\d+(?:[.,]\d+)?)\s*(мин(?:ут(?:а|ы)?)?|min(?:utes?)?|ч(?:ас(?:а|ов)?)?|h(?:ours?)?)\.?$/iu);
     if(!m)return raw;
@@ -65,6 +65,15 @@
       '<div class="tanem-service-side">'+(time?'<small class="tanem-service-duration">'+escape(time)+'</small>':'')+(price?priceMarkup(price,device):'<span class="tanem-service-price">'+book+'</span>')+'</div>'+
       '<button class="tanem-service-book" type="button" '+(device==='desktop'?'data-service-book':'data-book-service')+' aria-label="'+book+': '+escape(title)+'"></button></article>';
   }
+  function measure(card){
+    const box=card.querySelector('.tanem-service-description');if(!box)return;
+    const paragraph=box.querySelector('p'),button=box.querySelector('button');
+    box.classList.add('is-measuring');
+    const needsMore=paragraph.getBoundingClientRect().height>(parseFloat(getComputedStyle(paragraph).lineHeight)||18)*2+1.5;
+    box.classList.remove('is-measuring');
+    button.hidden=!needsMore;
+    if(!needsMore){box.classList.remove('is-expanded');button.setAttribute('aria-expanded','false')}
+  }
   function enhance(scope){
     scope.querySelectorAll('.tanem-service-card').forEach(card=>{
       const options=card.querySelector('.tanem-service-options');
@@ -77,7 +86,6 @@
         const updateLabel=expanded=>{
           summary.setAttribute('aria-expanded',String(expanded));
           options.dataset.expanded=String(expanded);
-          summary.querySelector('.tanem-options-label')?.style.setProperty('--tanem-arrow-rotation',expanded?'90deg':'0deg');
         };
         options.open=initialExpanded;
         panel.hidden=!initialExpanded;
@@ -140,6 +148,19 @@
           },duration+180);
         });
       }
+      const button=card.querySelector('.tanem-service-more');
+      if(button&&!button.dataset.bound){
+        button.dataset.bound='true';
+        button.onclick=event=>{
+          event.preventDefault();event.stopPropagation();
+          const expanded=button.getAttribute('aria-expanded')!=='true';
+          button.setAttribute('aria-expanded',String(expanded));
+          button.closest('.tanem-service-description').classList.toggle('is-expanded',expanded);
+          button.textContent=(expanded?words(language()).less:words(language()).more);
+          measure(card);
+        };
+      }
+      measure(card);
     });
   }
   function refresh(){
