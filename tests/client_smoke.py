@@ -166,8 +166,9 @@ def check(browser, width, height, mobile, language):
         closed_arrow = air.locator(".tanem-options-label").evaluate("(e)=>getComputedStyle(e,'::after').transform")
         air.locator("summary").click()
         assert air.locator("details").get_attribute("open") is not None
-        open_arrow = air.locator(".tanem-options-label").evaluate("(e)=>{const m=new DOMMatrixReadOnly(getComputedStyle(e,'::after').transform);return {a:m.a,b:m.b,c:m.c,d:m.d,expanded:e.closest('.tanem-service-options').dataset.expanded}}")
-        assert open_arrow["expanded"] == "true" and abs(open_arrow["a"]) < .02 and open_arrow["b"] > .98 and open_arrow["c"] < -.98 and abs(open_arrow["d"]) < .02, (closed_arrow,open_arrow)
+        page.wait_for_function("(()=>{const e=document.querySelector('[data-tanem-service-id=service-001] .tanem-options-label');if(!e)return false;const m=new DOMMatrixReadOnly(getComputedStyle(e,'::after').transform);return m.b>.98&&m.c<-.98})()", timeout=1200)
+        open_arrow = air.locator(".tanem-options-label").evaluate("(e)=>{const m=new DOMMatrixReadOnly(getComputedStyle(e,'::after').transform);return {a:m.a,b:m.b,c:m.c,d:m.d,expanded:e.closest('.tanem-service-options').dataset.expanded,rotation:e.style.getPropertyValue('--tanem-arrow-rotation')}}")
+        assert open_arrow["expanded"] == "true" and open_arrow["rotation"] == "90deg" and abs(open_arrow["a"]) < .02 and open_arrow["b"] > .98 and open_arrow["c"] < -.98 and abs(open_arrow["d"]) < .02, (closed_arrow,open_arrow)
         rows = air.locator(".tanem-service-tariffs > div")
         assert rows.count() == 4
         bounds = rows.evaluate_all("(els)=>els.map(e=>{const a=e.querySelector('dt'),b=e.querySelector('dd');return {h:a.getBoundingClientRect().height,line:parseFloat(getComputedStyle(a).lineHeight),labelRight:a.getBoundingClientRect().right,priceLeft:b.getBoundingClientRect().left,priceRight:b.getBoundingClientRect().right}})")
@@ -339,25 +340,29 @@ def check_motion(browser):
     hint = page.locator(".tn22-worklink").evaluate("(e)=>({name:getComputedStyle(e).animationName,duration:getComputedStyle(e).animationDuration})")
     assert hint["name"] == "tanem-gallery-hint" and "7s" in hint["duration"], hint
 
-    page.locator(".tn22-cta").click()
+    # The profile transition is tested with normal motion, then booking is opened
+    # from inside that profile to verify nested scroll-lock restoration.
+    master_card = page.locator('[data-mid="direction-1"]')
+    master_card.wait_for(state="visible", timeout=15000)
+    master_card.click()
+    page.locator(".tn22-master-page.open").wait_for(state="visible")
+    shell = page.locator(".tn22-master-shell")
+    master_motion = shell.evaluate("(e)=>({duration:getComputedStyle(e).transitionDuration,property:getComputedStyle(e).transitionProperty,transform:getComputedStyle(e).transform})")
+    assert "0.52s" in master_motion["duration"] and "transform" in master_motion["property"], master_motion
+
+    master_air = page.locator('.tn22-master-page [data-tanem-service-id="service-001"]')
+    master_air.locator(".tanem-service-book").click()
     panel = page.locator("#tn13BookSheet .tn13-panel")
     page.locator("#tn13BookSheet.open").wait_for(state="visible")
     booking_motion = panel.evaluate("(e)=>({duration:getComputedStyle(e).transitionDuration,property:getComputedStyle(e).transitionProperty,transform:getComputedStyle(e).transform})")
     assert "0.44s" in booking_motion["duration"] and "transform" in booking_motion["property"], booking_motion
     page.locator("#tn13BookClose").click()
     page.wait_for_function("!document.querySelector('#tn13BookSheet').classList.contains('closing')")
-    assert page.evaluate("document.body.style.overflow") == "", "closing the booking sheet must restore the previous page scroll state"
+    assert page.evaluate("document.body.style.position") == "fixed" and page.evaluate("document.documentElement.style.overflow") == "hidden", "closing a nested booking sheet must keep the still-open master profile locked"
 
-    page.locator("#tn13Team").scroll_into_view_if_needed()
-    page.locator('[data-mid="direction-1"]').wait_for(state="visible", timeout=10000)
-    page.locator('[data-mid="direction-1"]').click()
-    shell = page.locator(".tn22-master-shell")
-    page.locator(".tn22-master-page.open").wait_for(state="visible")
-    master_motion = shell.evaluate("(e)=>({duration:getComputedStyle(e).transitionDuration,property:getComputedStyle(e).transitionProperty,transform:getComputedStyle(e).transform})")
-    assert "0.52s" in master_motion["duration"] and "transform" in master_motion["property"], master_motion
     page.locator(".tn22-back").click()
-    page.wait_for_function("document.querySelector('.tn22-master-page').classList.contains('closing')")
     page.wait_for_function("!document.querySelector('.tn22-master-page').classList.contains('closing')")
+    assert page.evaluate("document.body.style.position") == "" and page.evaluate("document.body.style.overflow") == "" and page.evaluate("document.documentElement.style.overflow") == "", "closing the master profile must restore page scrolling"
 
     page.locator(".tn22-port-all").click()
     gallery = page.locator("#tn13Gallery")
@@ -372,7 +377,6 @@ def check_motion(browser):
     page.wait_for_function("document.querySelector('[data-tanem-service-id=service-001] .tanem-options-panel').getAnimations().some(a=>a.effect&&a.effect.getTiming().duration===260)")
     assert not errors, errors
     context.close()
-
 
 def main():
     parser = argparse.ArgumentParser()
