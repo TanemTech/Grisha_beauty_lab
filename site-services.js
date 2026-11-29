@@ -16,7 +16,6 @@
   const normalizePrice=value=>String(value||'').trim().replace(/[\u00a0\u202f]/g,' ')
     .replace(/^(?:от|from)\s+([\d ]+)\s+(?:до|to)\s+([\d ]+)\s*([₽֏€$£])$/iu,'$1–$2 $3')
     .replace(/([\d ])\s*[–—-]\s*(?=\d)/u,'$1–').replace(/ +/g,' ');
-  const description=(service,lang)=>localize(service.description,lang).trim();
   function duration(value,lang){
     const raw=localize(value,lang),m=raw.match(/^(\d+(?:[.,]\d+)?)\s*(мин(?:ут(?:а|ы)?)?|min(?:utes?)?|ч(?:ас(?:а|ов)?)?|h(?:ours?)?)\.?$/iu);
     if(!m)return raw;
@@ -59,22 +58,11 @@
     const tariffs=tariffRows?'<dl class="tanem-service-tariffs">'+tariffRows+'</dl>':'';
     const optionsLabel=service.variantType==='length'?copyLabels.length:copyLabels.options;
     const options=variants.length?'<details class="tanem-service-options'+(service.variantType==='length'?' is-length':'')+'"><summary><span class="tanem-options-label">'+escape(optionsLabel)+'</span></summary></details>':'';
-    const details=description(service,lang);
-    const descriptionMarkup=details?'<div class="tanem-service-description"><p>'+escape(details)+'</p><button type="button" class="tanem-service-more" aria-expanded="false" hidden>'+copyLabels.more+'</button></div>':'';
     const panel=variants.length?'<div class="tanem-options-panel" hidden>'+tariffs+'</div>':'';
     return '<article class="'+(device==='desktop'?'dct-service-card':'tn31-service-row')+' tanem-service-card" data-tanem-service-id="'+escape(service.id)+'" data-tanem-profile="'+escape(service.profileId||'catalogue')+'" data-tanem-layout="'+device+'" data-tanem-lang="'+lang+'">'+
-      '<div class="tanem-service-copy"><div class="tanem-service-heading"><strong class="tanem-service-title '+(device==='desktop'?'dct-service-card-title':'tn31-service-name')+'">'+escape(title).replace(/([+/])/g,'$1<wbr>')+'</strong>'+options+'</div></div>'+panel+descriptionMarkup+
+      '<div class="tanem-service-copy"><div class="tanem-service-heading"><strong class="tanem-service-title '+(device==='desktop'?'dct-service-card-title':'tn31-service-name')+'">'+escape(title).replace(/([+/])/g,'$1<wbr>')+'</strong>'+options+'</div></div>'+panel+
       '<div class="tanem-service-side">'+(time?'<small class="tanem-service-duration">'+escape(time)+'</small>':'')+(price?priceMarkup(price,device):'<span class="tanem-service-price">'+book+'</span>')+'</div>'+
       '<button class="tanem-service-book" type="button" '+(device==='desktop'?'data-service-book':'data-book-service')+' aria-label="'+book+': '+escape(title)+'"></button></article>';
-  }
-  function measure(card){
-    const box=card.querySelector('.tanem-service-description');if(!box)return;
-    const paragraph=box.querySelector('p'),button=box.querySelector('button');
-    box.classList.add('is-measuring');
-    const needsMore=paragraph.getBoundingClientRect().height>(parseFloat(getComputedStyle(paragraph).lineHeight)||18)*2+1.5;
-    box.classList.remove('is-measuring');
-    button.hidden=!needsMore;
-    if(!needsMore){box.classList.remove('is-expanded');button.setAttribute('aria-expanded','false')}
   }
   function enhance(scope){
     scope.querySelectorAll('.tanem-service-card').forEach(card=>{
@@ -150,19 +138,6 @@
           },duration+180);
         });
       }
-      const button=card.querySelector('.tanem-service-more');
-      if(button&&!button.dataset.bound){
-        button.dataset.bound='true';
-        button.onclick=event=>{
-          event.preventDefault();event.stopPropagation();
-          const expanded=button.getAttribute('aria-expanded')!=='true';
-          button.setAttribute('aria-expanded',String(expanded));
-          button.closest('.tanem-service-description').classList.toggle('is-expanded',expanded);
-          button.textContent=(expanded?words(language()).less:words(language()).more);
-          measure(card);
-        };
-      }
-      measure(card);
     });
   }
   function refresh(){

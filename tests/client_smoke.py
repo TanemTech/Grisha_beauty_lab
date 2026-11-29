@@ -145,7 +145,7 @@ def check(browser, width, height, mobile, language):
     if directions:
         assert len(directions) == len(data["categoryOrder"])
         assert directions[0]["categories"] == [data["categoryOrder"][0]]
-        assert page.locator(".tanem-service-description").count() > 0
+        assert page.locator(".tanem-service-description").count() == 0
         if desktop:
             assert page.locator(".std-nav a").evaluate_all("(els)=>els.map(e=>e.hash)")[2:5] == ["#salonDesktopAbout", "#salonDesktopTeam", "#salonDesktopReviews"]
         air = page.locator('[data-tanem-service-id="service-001"]').first
@@ -159,8 +159,6 @@ def check(browser, width, height, mobile, language):
         assert air.locator("summary").evaluate("(e)=>getComputedStyle(e).borderTopStyle==='none'&&getComputedStyle(e).backgroundColor==='rgba(0, 0, 0, 0)'")
         label_style = air.locator(".tanem-options-label").evaluate("(e)=>{const s=getComputedStyle(e),p=getComputedStyle(e,'::after');return {underline:s.borderBottomWidth,underlineStyle:s.borderBottomStyle,arrow:p.content,arrowTransform:p.transform,color:s.color}}")
         assert parseFloat(label_style["underline"])>=1 and "→" in label_style["arrow"], label_style
-        price_center = air.evaluate("(e)=>{const a=e.getBoundingClientRect(),p=e.querySelector('.tanem-service-price').getBoundingClientRect();return Math.abs((a.top+a.bottom-p.top-p.bottom)/2)}")
-        assert air.locator(".tanem-service-description p").inner_text().strip()
         air.locator("summary").click()
         assert air.locator("details").get_attribute("open") is not None
         rows = air.locator(".tanem-service-tariffs > div")
