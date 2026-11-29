@@ -360,7 +360,7 @@ def check_motion(browser):
     gallery = page.locator("#tn13Gallery")
     page.locator("#tn13Gallery.open").wait_for(state="visible")
     gallery_motion = gallery.evaluate("(e)=>({duration:getComputedStyle(e).transitionDuration,property:getComputedStyle(e).transitionProperty,transform:getComputedStyle(e).transform})")
-    assert "0.48s" in gallery_motion["duration"] and "transform" in gallery_motion["property"], gallery_motion
+    assert "0.6s" in gallery_motion["duration"] and "transform" in gallery_motion["property"], gallery_motion
     page.locator("#tn13Gallery .tn22-gallery-back").click()
     page.wait_for_function("!document.querySelector('#tn13Gallery').classList.contains('closing')")
 
