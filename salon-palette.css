@@ -1055,10 +1055,14 @@ html[data-br-device] :is(#stdOpenGallery,#stdStickyGalleryOpen,#stdViewWorks,#st
     display:flex!important;align-items:center!important;justify-content:center!important;
     width:100%!important;max-width:none!important;min-height:0!important;
     margin:0 auto!important;padding:0!important;
-    font-size:clamp(34px,min(11.8vw,8.8dvh,var(--hero-single-max,60px)),60px)!important;
+    font-size:clamp(44px,12.5vw,60px)!important;
     line-height:.92!important;letter-spacing:clamp(.08em,2vw,.16em)!important;
     text-indent:0!important;text-align:center!important;white-space:normal!important;
     transform:none!important;overflow-wrap:normal!important;
+  }
+  html[data-br-device="mobile"] #salon-mobile #tn13Top .tn22-title.is-single-line{
+    font-size:clamp(30px,min(18vw,9dvh,var(--hero-single-max,68px)),68px)!important;
+    white-space:nowrap!important;
   }
   html[data-br-device="mobile"] #salon-mobile #tn13Top .tn22-sub{
     width:100%!important;margin:clamp(7px,1.4dvh,12px) 0 0!important;text-align:center!important;
@@ -1125,6 +1129,9 @@ html[data-br-device] :is(#stdOpenGallery,#stdStickyGalleryOpen,#stdViewWorks,#st
   html[data-br-device="mobile"] #salon-mobile #tn13Top .tn22-title{
     min-height:0!important;font-size:clamp(30px,8.5dvh,38px)!important;
     line-height:.9!important;letter-spacing:.1em!important;text-indent:0!important;
+  }
+  html[data-br-device="mobile"] #salon-mobile #tn13Top .tn22-title.is-single-line{
+    font-size:clamp(30px,min(18vw,8.5dvh,var(--hero-single-max,38px)),38px)!important;
   }
   html[data-br-device="mobile"] #salon-mobile #tn13Top .tn22-sub{
     margin:4px 0 0!important;font-size:9.5px!important;letter-spacing:.22em!important;

@@ -51,7 +51,7 @@ def check(browser, width, height, mobile, language):
     brand = ".std-header-brand-main" if desktop else ".tn22-title"
     must_equal(page.locator(brand), data["salon"]["name"][language], "brand")
     rating_selector = "#salonDesktopAbout .dct-about-rating" if desktop else "#tn38About .tn42-rating"
-    page.wait_for_function("(selector)=>{const n=document.querySelector(selector);return !!n&&n.querySelector('strong')?.textContent.trim()!=='—'&&n.textContent.includes('994')}", rating_selector, timeout=5000)
+    page.wait_for_function("(selector)=>{const n=document.querySelector(selector);return !!n&&n.querySelector('strong')?.textContent.trim()!=='—'&&n.textContent.includes('994')}", arg=rating_selector, timeout=5000)
     rating = page.locator(rating_selector)
     rating_star = rating.locator(".dct-about-rating-star" if desktop else ".tn42-rating-star")
     score_text = re.sub(r"\s+", "", rating.locator("strong").inner_text()).replace(",", ".")

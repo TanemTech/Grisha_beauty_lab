@@ -123,6 +123,13 @@ def check_mobile(browser):
     })""")
     assert long_name_fit["text"] == "ESMERALDA", f"runtime did not apply long test salon name: {long_name_fit}"
     assert long_name_fit["scroll"] <= long_name_fit["client"] + 1, f"long one-word mobile salon name overflows hero: {long_name_fit}"
+    page.set_viewport_size({"width":360,"height":740})
+    page.wait_for_timeout(180)
+    page.evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
+    narrow_name_fit = page.locator(".tn22-title").evaluate("(el)=>({client:el.clientWidth,scroll:el.scrollWidth,font:parseFloat(getComputedStyle(el).fontSize)})")
+    assert narrow_name_fit["scroll"] <= narrow_name_fit["client"] + 1, f"long one-word mobile salon name overflows after resize: {narrow_name_fit}"
+    page.set_viewport_size({"width":390,"height":844})
+    page.wait_for_timeout(120)
     page.evaluate("window.TANEM_SITE_DATA.salon.name.ru='Люмен'")
     page.locator('[data-lang="en"]').click()
     page.locator('[data-lang="ru"]').click()
