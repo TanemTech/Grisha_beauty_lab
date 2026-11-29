@@ -348,6 +348,10 @@ def check_motion(browser):
         reduced_motion="no-preference",
     )
     context.route("https://yandex.ru/map-widget/**", lambda route: route.fulfill(status=200, content_type="text/html", body="<html></html>"))
+    context.route(
+        "https://www.google.com/maps?*",
+        lambda route: route.fulfill(status=200, content_type="text/html", body="<html></html>"),
+    )
     page = context.new_page()
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
