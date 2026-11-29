@@ -348,6 +348,8 @@ def check_motion(browser):
     page.wait_for_function("!document.querySelector('#tn13BookSheet').classList.contains('closing')")
     assert page.evaluate("document.body.style.overflow") == "", "closing the booking sheet must restore the previous page scroll state"
 
+    page.locator("#tn13Team").scroll_into_view_if_needed()
+    page.locator('[data-mid="direction-1"]').wait_for(state="visible", timeout=10000)
     page.locator('[data-mid="direction-1"]').click()
     shell = page.locator(".tn22-master-shell")
     page.locator(".tn22-master-page.open").wait_for(state="visible")
