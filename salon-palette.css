@@ -1055,7 +1055,7 @@ html[data-br-device] :is(#stdOpenGallery,#stdStickyGalleryOpen,#stdViewWorks,#st
     display:flex!important;align-items:center!important;justify-content:center!important;
     width:100%!important;max-width:none!important;min-height:0!important;
     margin:0 auto!important;padding:0!important;
-    font-size:clamp(35px,min(12vw,9dvh),60px)!important;
+    font-size:clamp(34px,min(11.8vw,8.8dvh,var(--hero-single-max,60px)),60px)!important;
     line-height:.92!important;letter-spacing:clamp(.08em,2vw,.16em)!important;
     text-indent:0!important;text-align:center!important;white-space:normal!important;
     transform:none!important;overflow-wrap:normal!important;
