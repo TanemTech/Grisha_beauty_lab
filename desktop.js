@@ -671,7 +671,8 @@
   });
 
   const SERVICE_PREVIEW_LIMIT=8;
-  let activeServiceCategory='Все';
+  const SHOW_ALL_SERVICE_TAB=SITE.services.length<=25;
+  let activeServiceCategory=SHOW_ALL_SERVICE_TAB?'Все':(SERVICE_CATEGORIES[0]||'');
   let desktopServicesExpanded=false;
   let desktopServiceLanguageReady=false;
   const serviceTabs=document.getElementById('stdServiceTabs');
@@ -679,7 +680,7 @@
   const serviceMore=document.getElementById('stdServiceMore');
   const serviceMoreText=document.getElementById('stdServiceMoreText');
   const serviceMoreTextMobile=document.getElementById('stdServiceMoreTextMobile');
-  const DESKTOP_SERVICE_TABS=['Все',...SERVICE_CATEGORIES];
+  const DESKTOP_SERVICE_TABS=(SHOW_ALL_SERVICE_TAB?['Все']:[]).concat(SERVICE_CATEGORIES);
 
   function desktopServiceWord(n){
     const n10=n%10,n100=n%100;
@@ -790,10 +791,10 @@
   }
 
   function renderDesktopServices(){
-    // “All” plus up to four real categories share the full available width.
-    // Keep the original blurred scrolling rail for five or more real categories.
+    // When the catalogue exceeds 25 services, only real categories are shown.
+    // Otherwise “All” plus up to four real categories share the full available width.
     const ribbon=serviceTabs.closest('.mct-tabs-ribbon-wrap');
-    const compact=DESKTOP_SERVICE_TABS.length<=5;
+    const compact=SHOW_ALL_SERVICE_TAB&&DESKTOP_SERVICE_TABS.length<=5;
     ribbon?.classList.toggle('is-compact',compact);
     ribbon?.classList.toggle('is-many',!compact);
     serviceTabs.closest('.mct-tabs')?.classList.toggle('is-many',!compact);
