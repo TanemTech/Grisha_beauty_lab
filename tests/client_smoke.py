@@ -157,8 +157,8 @@ def check(browser, width, height, mobile, language):
         title_button = air.evaluate("(e)=>{const t=e.querySelector('.tanem-service-title').getBoundingClientRect(),s=e.querySelector('.tanem-options-label').getBoundingClientRect();return {left:Math.abs(s.left-t.left),gap:s.top-t.bottom}}")
         assert title_button["left"] <= 2 and -2 <= title_button["gap"] <= 14, title_button
         assert air.locator("summary").evaluate("(e)=>getComputedStyle(e).borderTopStyle==='none'&&getComputedStyle(e).backgroundColor==='rgba(0, 0, 0, 0)'")
-        label_style = air.locator(".tanem-options-label").evaluate("(e)=>{const s=getComputedStyle(e),p=getComputedStyle(e,'::after');return {underline:s.borderBottomWidth,underlineStyle:s.borderBottomStyle,arrow:p.content,arrowTransform:p.transform,color:s.color}}")
-        assert parseFloat(label_style["underline"])>=1 and "→" in label_style["arrow"], label_style
+        label_style = air.locator(".tanem-options-label").evaluate("(e)=>{const s=getComputedStyle(e),p=getComputedStyle(e,'::after');return {underline:parseFloat(s.borderBottomWidth),underlineStyle:s.borderBottomStyle,arrow:p.content,arrowTransform:p.transform,color:s.color}}")
+        assert label_style["underline"]>=1 and "→" in label_style["arrow"], label_style
         air.locator("summary").click()
         assert air.locator("details").get_attribute("open") is not None
         rows = air.locator(".tanem-service-tariffs > div")
