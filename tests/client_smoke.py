@@ -54,7 +54,7 @@ def check(browser, width, height, mobile, language):
     page.wait_for_function("(selector)=>{const n=document.querySelector(selector);return !!n&&n.querySelector('strong')?.textContent.trim()!=='—'&&n.textContent.includes('994')}", rating_selector, timeout=5000)
     rating = page.locator(rating_selector)
     rating_star = rating.locator(".dct-about-rating-star" if desktop else ".tn42-rating-star")
-    score_text = re.sub(r"\\s+", "", rating.locator("strong").inner_text()).replace(",", ".")
+    score_text = re.sub(r"\s+", "", rating.locator("strong").inner_text()).replace(",", ".")
     assert score_text in ("5", "5.0"), (language, score_text)
     assert "994" in rating.locator("span:last-child").inner_text()
     assert rating_star.evaluate("(e)=>getComputedStyle(e).color") == "rgb(228, 173, 53)"
