@@ -1040,7 +1040,7 @@ html[data-br-device] :is(#stdOpenGallery,#stdStickyGalleryOpen,#stdViewGallery,.
     position:relative!important;
     inset:auto!important;
     height:var(--tn22-top-height)!important;
-    padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))!important;
+    padding-inline:max(20px,env(safe-area-inset-left)) max(20px,env(safe-area-inset-right))!important;
   }
   html[data-br-device="mobile"] #salon-mobile #tn13Top .tn22-media{
     position:relative!important;

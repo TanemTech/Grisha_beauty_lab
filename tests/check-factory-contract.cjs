@@ -165,7 +165,7 @@ assert(mobilePalette.includes('.tanem-service-options .tanem-options-label')&&mo
 assert(mobilePalette.includes('list-style:none!important')&&mobilePalette.includes('summary::-webkit-details-marker{display:none!important}'),'mobile tariff disclosure must hide the browser default summary marker');
 assert(palette.includes('overflow-y:hidden!important')&&palette.includes('touch-action:pan-x!important'),'floating mobile nav must scroll horizontally only');
 assert(palette.includes('.tanem-service-side{grid-column:2!important;grid-row:1!important;align-self:center!important;')&&palette.includes('.tanem-service-card:has(.tanem-service-options) .tanem-service-side{align-self:center!important}'),'main service price must stay vertically centered in the first row');
-assert(index.includes('salon-palette.css?v=beauty-lab-flow-v1')&&mobile.includes("paletteCss.href='salon-palette.css?v=beauty-lab-flow-v1'"),'desktop/mobile palette must use the same fresh cache key');
+assert(index.includes('salon-palette.css?v=beauty-lab-flow-v2')&&mobile.includes("paletteCss.href='salon-palette.css?v=beauty-lab-flow-v2'"),'desktop/mobile palette must use the same fresh cache key');
 assert(index.includes('mobile-overrides.css?v=salon-20261129-v1')&&mobile.includes("lateCss.href='mobile-overrides.css?v=salon-20261129-v1'"),'mobile override preload and stylesheet must use the same fresh cache key');
 assert(index.includes('site-services.js?v=beauty-lab-responsive-no-desc-v8'),'updated service rendering logic must use a fresh script cache key');
 assert(index.includes('beauty-lab-mobile.css?v=beauty-lab-options-v5'),'updated mobile palette must use a fresh stylesheet cache key');
