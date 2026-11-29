@@ -158,6 +158,7 @@ assert(palette.includes("content:'→'")&&palette.includes('transform:rotate(90d
 assert(palette.includes('html[data-br-device] :is(#salon-desktop-v1,#salon-mobile) .tanem-service-options .tanem-options-label'),'tariff text styling must override the older pill rule on desktop, mobile and master cards');
 assert(palette.includes('border-bottom:1px solid currentColor!important')&&palette.includes("content:'→'!important"),'desktop tariff link must be underlined text with a right arrow');
 assert(mobilePalette.includes('.tanem-service-options .tanem-options-label')&&mobilePalette.includes('border-bottom:1px solid currentColor!important')&&mobilePalette.includes("content:'→'!important"),'mobile tariff link must also be underlined text with a right arrow');
+assert(mobilePalette.includes('list-style:none!important')&&mobilePalette.includes('summary::-webkit-details-marker{display:none!important}'),'mobile tariff disclosure must hide the browser default summary marker');
 assert(palette.includes('overflow-y:hidden!important')&&palette.includes('touch-action:pan-x!important'),'floating mobile nav must scroll horizontally only');
 assert(palette.includes('100dvh!important'),'mobile hero must follow dynamic viewport height');
 assert(mobile.includes('SITE.services.map'),'mobile services must come from the unified source');

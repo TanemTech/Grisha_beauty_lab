@@ -22,10 +22,11 @@ html[data-br-device="mobile"] #salon-mobile .tanem-service-options summary{
   position:relative!important;z-index:3!important;display:inline-flex!important;align-items:center!important;
   width:max-content!important;max-width:100%!important;min-height:28px!important;
   margin:0!important;padding:2px 0 3px!important;border:0!important;border-radius:0!important;
-  background:transparent!important;box-shadow:none!important;text-decoration:none!important;
+  background:transparent!important;box-shadow:none!important;text-decoration:none!important;list-style:none!important;
   overflow:visible!important;pointer-events:auto!important;cursor:pointer!important;
 }
 html[data-br-device="mobile"] #salon-mobile .tanem-service-options summary::after{content:none!important}
+html[data-br-device="mobile"] #salon-mobile .tanem-service-options summary::-webkit-details-marker{display:none!important}
 html[data-br-device="mobile"] #salon-mobile .tanem-service-options .tanem-options-label{
   display:inline-flex!important;align-items:center!important;gap:7px!important;
   color:#dedbd7!important;-webkit-text-fill-color:currentColor!important;
