@@ -9,6 +9,7 @@
     tg:{book:'Сабт шудан',options:'Вариантҳо ва нархҳо',length:'Нарх аз рӯи дарозӣ',more:'Муфассал',less:'Пӯшидан',min:'дақ',hour:'соат'}
   };
   const words=lang=>labels[lang]||labels.ru;
+  const description=(service,lang)=>localize(service.description,lang).trim(); // Data helper retained for integrations; descriptions are not rendered in service cards.
   const localize=(value,lang)=>typeof value==='string'?value:(value?.[lang]??value?.ru??value?.en??'');
   const byId=new Map((data?.services||[]).map(service=>[service.id,service]));
   const language=()=>global.TANEM_REGION?.resolve(document.body?.dataset.brLang||document.documentElement.lang||data.defaultLocale)||'ru';
