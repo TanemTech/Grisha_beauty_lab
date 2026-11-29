@@ -154,7 +154,7 @@ assert(desktop.includes('SITE.services.length<=25')&&desktop.includes("SHOW_ALL_
 const showAllServicesTab=count=>count<=25;
 assert.equal(showAllServicesTab(25),true,'25 services must retain All');
 assert.equal(showAllServicesTab(26),false,'26 services must hide All');
-assert(palette.includes("content:'→'")&&palette.includes('transform:rotate(90deg)!important'),'tariff disclosure arrow must point right then down');
+assert(palette.includes("content:'→'")&&palette.includes('transform:rotate(var(--tanem-arrow-rotation,0deg))!important'),'tariff disclosure arrow must point right then down from the component state');
 assert(palette.includes('transform:rotate(var(--tanem-arrow-rotation,0deg))!important')&&mobilePalette.includes('transform:rotate(var(--tanem-arrow-rotation,0deg))!important'),'tariff arrow rotation must use the state-driven custom property on desktop and mobile');
 const servicesRuntime=fs.readFileSync(path.join(root,'site-services.js'),'utf8');
 assert(servicesRuntime.includes("style.setProperty('--tanem-arrow-rotation'"),'tariff arrow state must be updated with the disclosure state');
