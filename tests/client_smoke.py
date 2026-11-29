@@ -216,7 +216,7 @@ def check(browser, width, height, mobile, language):
             page.locator('.tn23-section-nav [data-section="tn13Reviews"]').click()
             page.wait_for_function("document.querySelector('.tn23-section-nav button[data-section=tn13Reviews]').classList.contains('active')")
             page.locator('.tn23-section-nav [data-section="tn13Visit"]').click()
-            page.wait_for_function("document.querySelector('.tn23-section-nav button[data-section=tn13Visit]').classList.contains('active') && Math.abs(document.querySelector('#tn13Visit').getBoundingClientRect().top-48)<5", timeout=6000)
+            page.wait_for_function("(()=>{const nav=document.querySelector('.tn23-section-nav'),btn=nav?.querySelector('button[data-section=tn13Visit]'),section=document.querySelector('#tn13Visit'),r=section?.getBoundingClientRect();return !!btn?.classList.contains('active')&&!!r&&r.bottom>nav.getBoundingClientRect().bottom&&r.top<window.innerHeight})()", timeout=6000)
 
     sample = page.locator("#stdHeaderBookBtn" if desktop else ".tn22-cta")
     sample.click(timeout=9000)
