@@ -154,7 +154,7 @@ const showAllServicesTab=count=>count<=25;
 assert.equal(showAllServicesTab(25),true,'25 services must retain All');
 assert.equal(showAllServicesTab(26),false,'26 services must hide All');
 assert(palette.includes("content:'→'")&&palette.includes('transform:rotate(90deg)!important'),'tariff disclosure arrow must point right then down');
-assert(palette.includes('html[data-br-device] :is(#salon-desktop-v1,#salon-mobile) .tanem-options-label'),'tariff text styling must cover desktop and mobile service cards, including master profiles');
+assert(palette.includes('html[data-br-device] :is(#salon-desktop-v1,#salon-mobile) .tanem-service-options .tanem-options-label'),'tariff text styling must override the older pill rule on desktop, mobile and master cards');
 assert(palette.includes('overflow-y:hidden!important')&&palette.includes('touch-action:pan-x!important'),'floating mobile nav must scroll horizontally only');
 assert(palette.includes('100dvh!important'),'mobile hero must follow dynamic viewport height');
 assert(mobile.includes('SITE.services.map'),'mobile services must come from the unified source');
