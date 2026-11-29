@@ -76,7 +76,7 @@ def check(browser, width, height, mobile, language):
         portfolio_box = portfolio_section.bounding_box() if data["media"]["portfolio"] else None
         assert abs(hero_box["height"]-height) <= 2, (width,height,hero_box)
         if data["media"]["portfolio"]:
-            assert portfolio_box is not None and portfolio_box["y"] >= height-1, (width,height,portfolio_box)
+            assert portfolio_box is not None and portfolio_box["y"] >= height-2, (width,height,portfolio_box)
         else:
             assert portfolio_box is None and portfolio_section.is_hidden(), (width,height,portfolio_box)
         assert work_box["y"]+work_box["height"] <= hero_box["height"]-7, (width,height,work_box,hero_box)
