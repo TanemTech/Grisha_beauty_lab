@@ -1182,7 +1182,6 @@ html[data-br-device] :is(#salon-desktop-v1,#salon-mobile) :is(#salonDesktopServi
 html[data-br-device] :is(#salon-desktop-v1,#salon-mobile) .tanem-master-price-list .tanem-options-label{
   color:#655b52!important;border-bottom-color:#655b52!important;
 }
-#salonDesktopAbout .dct-about-rating-star,
-html[data-br-device="mobile"] #salon-mobile #tn38About .tn42-rating .tn42-rating-star{
+#salonDesktopAbout .dct-about-rating-star,html[data-br-device="mobile"] #salon-mobile #tn38About .tn42-rating .tn42-rating-star{
   color:#E4AD35!important;-webkit-text-fill-color:#E4AD35!important;filter:none!important;
 }
