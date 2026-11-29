@@ -160,6 +160,9 @@ assert(palette.includes('border-bottom:1px solid currentColor!important')&&palet
 assert(mobilePalette.includes('.tanem-service-options .tanem-options-label')&&mobilePalette.includes('border-bottom:1px solid currentColor!important')&&mobilePalette.includes("content:'→'!important"),'mobile tariff link must also be underlined text with a right arrow');
 assert(mobilePalette.includes('list-style:none!important')&&mobilePalette.includes('summary::-webkit-details-marker{display:none!important}'),'mobile tariff disclosure must hide the browser default summary marker');
 assert(palette.includes('overflow-y:hidden!important')&&palette.includes('touch-action:pan-x!important'),'floating mobile nav must scroll horizontally only');
+assert(palette.includes('.tanem-service-side{grid-column:2!important;grid-row:1!important;align-self:center!important;')&&palette.includes('.tanem-service-card:has(.tanem-service-options) .tanem-service-side{align-self:center!important}'),'main service price must stay vertically centered in the first row');
+assert(index.includes('salon-palette.css?v=beauty-lab-responsive-v7')&&mobile.includes("paletteCss.href='salon-palette.css?v=beauty-lab-responsive-v7'"),'desktop/mobile palette must use the same fresh cache key');
+assert(index.includes('mobile-overrides.css?v=salon-20261129-v1')&&mobile.includes("lateCss.href='mobile-overrides.css?v=salon-20261129-v1'"),'mobile override preload and stylesheet must use the same fresh cache key');
 assert(palette.includes('100dvh!important'),'mobile hero must follow dynamic viewport height');
 assert(mobile.includes('SITE.services.map'),'mobile services must come from the unified source');
 assert(mobile.includes("SERVICE_CATS.length===2"),'mobile must stretch exactly two service categories');

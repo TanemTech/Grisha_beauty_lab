@@ -81,8 +81,10 @@ def check(browser, width, height, mobile, language):
             assert portfolio_box is None and portfolio_section.is_hidden(), (width,height,portfolio_box)
         assert work_box["y"]+work_box["height"] <= hero_box["height"]-7, (width,height,work_box,hero_box)
         assert abs((title_box["x"]+title_box["width"]/2)-(hero_box["x"]+hero_box["width"]/2)) <= 2, (width,height,title_box,hero_box)
-        nav_style = page.locator(".tn23-section-nav").evaluate("(e)=>({overflowY:getComputedStyle(e).overflowY,touchAction:getComputedStyle(e).touchAction})")
-        assert nav_style == {"overflowY":"hidden","touchAction":"pan-x"}, nav_style
+        nav_style = page.locator(".tn23-section-nav").evaluate("(e)=>({position:getComputedStyle(e).position,top:getComputedStyle(e).top,overflowY:getComputedStyle(e).overflowY,touchAction:getComputedStyle(e).touchAction})")
+        assert nav_style == {"position":"fixed","top":"0px","overflowY":"hidden","touchAction":"pan-x"}, nav_style
+        card_shadow = page.locator("#tn13Top .tn22-card").evaluate("(e)=>getComputedStyle(e).boxShadow")
+        assert card_shadow != "none" and "rgba(" in card_shadow, card_shadow
         page.locator("#tn13Top .tn22-menu").click()
         nav_box = page.locator("#salon-mobile .tn22-navpop.open").bounding_box()
         assert nav_box["x"] <= 1 and nav_box["width"] >= width-2, (width,height,nav_box)
@@ -154,13 +156,18 @@ def check(browser, width, height, mobile, language):
         assert re.sub(r"\s+", "", dry.locator(".tanem-service-price").inner_text()) == "1500₽"
         position = "(e)=>{const r=e.getBoundingClientRect(),p=e.querySelector('.tanem-service-price').getBoundingClientRect();return [p.top-r.top,p.right-r.left]}"
         before = air.evaluate(position)
+        side_alignment = air.evaluate("(e)=>{const c=e.querySelector('.tanem-service-copy').getBoundingClientRect(),s=e.querySelector('.tanem-service-side').getBoundingClientRect();return {delta:(s.top+s.height/2)-(c.top+c.height/2),copy:c.height,side:s.height}}")
+        assert abs(side_alignment["delta"]) <= 2, side_alignment
         title_button = air.evaluate("(e)=>{const t=e.querySelector('.tanem-service-title').getBoundingClientRect(),s=e.querySelector('.tanem-options-label').getBoundingClientRect();return {left:Math.abs(s.left-t.left),gap:s.top-t.bottom}}")
         assert title_button["left"] <= 2 and -2 <= title_button["gap"] <= 14, title_button
         assert air.locator("summary").evaluate("(e)=>getComputedStyle(e).borderTopStyle==='none'&&getComputedStyle(e).backgroundColor==='rgba(0, 0, 0, 0)'")
         label_style = air.locator(".tanem-options-label").evaluate("(e)=>{const s=getComputedStyle(e),p=getComputedStyle(e,'::after');return {underline:parseFloat(s.borderBottomWidth),underlineStyle:s.borderBottomStyle,arrow:p.content,arrowTransform:p.transform,color:s.color}}")
         assert label_style["underline"]>=1 and "→" in label_style["arrow"], label_style
+        closed_arrow = air.locator(".tanem-options-label").evaluate("(e)=>getComputedStyle(e,'::after').transform")
         air.locator("summary").click()
         assert air.locator("details").get_attribute("open") is not None
+        open_arrow = air.locator(".tanem-options-label").evaluate("(e)=>{const m=new DOMMatrixReadOnly(getComputedStyle(e,'::after').transform);return {a:m.a,b:m.b,c:m.c,d:m.d}}")
+        assert abs(open_arrow["a"]) < .02 and open_arrow["b"] > .98 and open_arrow["c"] < -.98 and abs(open_arrow["d"]) < .02, (closed_arrow,open_arrow)
         rows = air.locator(".tanem-service-tariffs > div")
         assert rows.count() == 4
         bounds = rows.evaluate_all("(els)=>els.map(e=>{const a=e.querySelector('dt'),b=e.querySelector('dd');return {h:a.getBoundingClientRect().height,line:parseFloat(getComputedStyle(a).lineHeight),labelRight:a.getBoundingClientRect().right,priceLeft:b.getBoundingClientRect().left,priceRight:b.getBoundingClientRect().right}})")
@@ -191,26 +198,95 @@ def check(browser, width, height, mobile, language):
         page.locator("#stdGalleryBrowserBack" if desktop else ".tn22-gallery-back").click()
         if not desktop:
             page.wait_for_function("!document.querySelector('#tn13Gallery').classList.contains('closing')")
-        avatars = page.locator(".std-master-avatar" if desktop else ".tn22-master-circle").evaluate_all("(els)=>els.filter(e=>e.getClientRects().length&&e.closest('button')).slice(0,2).map(e=>e.getBoundingClientRect().top)")
-        assert len(avatars)==2 and abs(avatars[0]-avatars[1])<=1, avatars
-        master = page.locator('[data-desktop-master="direction-1"]' if desktop else '[data-mid="direction-1"]').first
-        master.click()
-        overlay = page.locator("#stdMasterOverlay" if desktop else ".tn22-master-page")
-        overlay.locator(".tanem-master-head").wait_for(state="visible")
-        assert overlay.locator(".tanem-master-head h2").inner_text() == directions[0]["name"][language]
-        assert overlay.locator(".tanem-master-head p").inner_text() == directions[0]["role"][language]
-        ids = overlay.locator("[data-tanem-service-id]").evaluate_all("(els)=>els.map(e=>e.dataset.tanemServiceId)")
-        assert ids and set(ids).issubset(set(directions[0]["serviceIds"]))
-        works = overlay.locator(".tanem-master-gallery img").evaluate_all("(els)=>els.map(e=>e.getAttribute('src'))")
-        assert len(works) == (6 if desktop else 4) and set(works).issubset(set(directions[0]["work"]))
-        assert overlay.locator("[data-master-gallery]").count()==1
-        master_options=overlay.locator(".tanem-service-options")
-        if master_options.count():
-            master_link_style = master_options.first.locator(".tanem-options-label").evaluate("(e)=>({underline:parseFloat(getComputedStyle(e).borderBottomWidth),color:getComputedStyle(e).color,arrow:getComputedStyle(e,'::after').content})")
-            assert master_link_style["underline"] >= 1 and master_link_style["color"] == "rgb(101, 91, 82)" and "→" in master_link_style["arrow"], master_link_style
-        overlay.locator("#stdMasterPageClose" if desktop else ".tn22-back").click()
+        # Validate the data model itself: every catalogue service belongs to exactly one
+        # direction, and every direction's portfolio photos come only from its category.
+        assert len(directions) == len(data["categoryOrder"])
+        assigned_service_ids = []
+        gallery_category_by_src = {}
+        for category, photos in data["media"]["gallery"].items():
+            for photo in photos:
+                gallery_category_by_src[photo["src"]] = category
+        for index, direction in enumerate(directions):
+            assert direction["categories"] == [data["categoryOrder"][index]], direction
+            expected_ids = [service["id"] for service in data["services"] if service["category"] in direction["categories"]]
+            assert direction["serviceIds"] == expected_ids, (direction["id"], direction["serviceIds"], expected_ids)
+            assigned_service_ids.extend(direction["serviceIds"])
+            assert all(gallery_category_by_src.get(src) == direction["categories"][0] for src in direction["work"]), direction["id"]
+            assert direction["about"]["ru"] == "Профиль специалиста пока не заполнен.", direction["id"]
+        assert len(assigned_service_ids) == len(set(assigned_service_ids)) == len(data["services"])
+        assert set(assigned_service_ids) == {service["id"] for service in data["services"]}
+        assert not any("супердлинные при расходе 60" in str(service).lower() for service in data["services"])
+
+        avatars = page.locator(".std-master-avatar" if desktop else ".tn22-master-circle").evaluate_all("(els)=>els.filter(e=>e.getClientRects().length&&e.closest('button')).map(e=>e.getBoundingClientRect().top)")
+        assert len(avatars) == len(directions) and max(avatars)-min(avatars) <= 1, avatars
+        team_cards = page.locator("#salonDesktopTeam [data-desktop-master]" if desktop else "#tn13Team [data-mid]")
+        assert team_cards.count() == len(directions)
+
+        # Exhaustively open all direction profiles on the canonical desktop and phone
+        # sizes. Other viewports still exercise the first profile for responsive smoke.
+        profile_directions = directions if language == "ru" and (width,height) in ((1366,900),(390,844)) else directions[:1]
+        for direction in profile_directions:
+            master = page.locator(f'[data-desktop-master="{direction["id"]}"]' if desktop else f'[data-mid="{direction["id"]}"]').first
+            master.click()
+            overlay = page.locator("#stdMasterOverlay" if desktop else ".tn22-master-page")
+            overlay.locator(".tanem-master-head").wait_for(state="visible")
+            assert overlay.locator(".tanem-master-head h2").inner_text() == direction["name"][language]
+            assert overlay.locator(".tanem-master-head p").inner_text() == direction["role"][language]
+            assert overlay.locator(".tanem-master-bio").inner_text() == direction["about"][language]
+            service_section = overlay.locator("#tanem-master-services")
+            initial_ids = service_section.locator("[data-tanem-service-id]").evaluate_all("(els)=>els.map(e=>e.dataset.tanemServiceId)")
+            assert initial_ids == direction["serviceIds"][:6], (direction["id"],initial_ids,direction["serviceIds"][:6])
+            assert overlay.locator(".tanem-service-description").count() == 0
+            expand_all = service_section.locator("[data-master-expand]")
+            if len(direction["serviceIds"]) > 6:
+                assert expand_all.count() == 1, direction["id"]
+                expand_all.click()
+                page.wait_for_function("(count)=>document.querySelectorAll('#tanem-master-services [data-tanem-service-id]').length===count", len(direction["serviceIds"]), timeout=5000)
+                full_ids = service_section.locator("[data-tanem-service-id]").evaluate_all("(els)=>els.map(e=>e.dataset.tanemServiceId)")
+                assert full_ids == direction["serviceIds"], (direction["id"],full_ids,direction["serviceIds"])
+            else:
+                assert expand_all.count() == 0, direction["id"]
+                assert initial_ids == direction["serviceIds"], direction["id"]
+
+            works = overlay.locator(".tanem-master-gallery img").evaluate_all("(els)=>els.map(e=>e.getAttribute('src'))")
+            expected_visible_works = direction["work"][:(6 if desktop else 4)]
+            assert works == expected_visible_works, (direction["id"],works,expected_visible_works)
+            gallery_button = overlay.locator("#tanem-master-portfolio [data-master-gallery]")
+            if direction["work"]:
+                assert gallery_button.count() == 1, direction["id"]
+                gallery_button.click()
+                if desktop:
+                    gallery_tabs = page.locator("#stdGalleryBrowserTabs [data-gallery-category]")
+                    gallery_tabs.first.wait_for(state="visible")
+                    active_category = gallery_tabs.evaluate_all("(els)=>els.find(e=>e.classList.contains('active'))?.dataset.galleryCategory")
+                    assert active_category == direction["categories"][0], (direction["id"],active_category)
+                    page.locator("#stdGalleryBrowserBack").click()
+                    page.wait_for_function("!document.querySelector('#stdGalleryBrowser').classList.contains('open')")
+                else:
+                    gallery_tabs = page.locator("#tn13Gallery [data-gcat]")
+                    gallery_tabs.first.wait_for(state="visible")
+                    active_category = gallery_tabs.evaluate_all("(els)=>els.find(e=>e.classList.contains('active'))?.dataset.gcat")
+                    assert active_category == direction["categories"][0], (direction["id"],active_category)
+                    page.locator("#tn13Gallery .tn22-gallery-back").click()
+                    page.wait_for_function("!document.querySelector('#tn13Gallery').classList.contains('closing')")
+            else:
+                assert gallery_button.count() == 0, direction["id"]
+                assert "Фотографии пока не добавлены" in overlay.locator("#tanem-master-portfolio .tanem-master-empty").inner_text()
+
+            master_options=overlay.locator(".tanem-master-price-list .tanem-service-options")
+            if master_options.count():
+                master_link_style = master_options.first.locator(".tanem-options-label").evaluate("(e)=>({underline:parseFloat(getComputedStyle(e).borderBottomWidth),color:getComputedStyle(e).color,arrow:getComputedStyle(e,'::after').content})")
+                assert master_link_style["underline"] >= 1 and master_link_style["color"] == "rgb(101, 91, 82)" and "→" in master_link_style["arrow"], (direction["id"],master_link_style)
+            if direction["id"] == "direction-1":
+                master_air = overlay.locator('[data-tanem-service-id="service-001"]')
+                assert re.sub(r"\\s+","",master_air.locator(".tanem-service-price").inner_text()) == ("от17000₽" if language=="ru" else "from17000₽")
+            overlay.locator("#stdMasterPageClose" if desktop else ".tn22-back").click()
+            if desktop:
+                page.wait_for_function("!document.querySelector('#stdMasterOverlay').classList.contains('open')")
+            else:
+                page.wait_for_function("!document.querySelector('.tn22-master-page').classList.contains('closing')")
+
         if not desktop:
-            page.wait_for_function("!document.querySelector('.tn22-master-page').classList.contains('closing')")
             page.locator("#tn13Reviews").scroll_into_view_if_needed()
             page.wait_for_function("document.querySelector('.tn23-section-nav').classList.contains('visible')")
             page.locator('.tn23-section-nav [data-section="tn13Reviews"]').click()
@@ -244,6 +320,57 @@ def check(browser, width, height, mobile, language):
     print(f"PASS {width}x{height}, {'touch' if mobile else 'desktop'}, {language}: customer data, cards and booking")
 
 
+def check_motion(browser):
+    context = browser.new_context(
+        viewport={"width":390,"height":844},
+        is_mobile=True,
+        has_touch=True,
+        locale="ru-RU",
+        reduced_motion="no-preference",
+    )
+    context.route("https://yandex.ru/map-widget/**", lambda route: route.fulfill(status=200, content_type="text/html", body="<html></html>"))
+    page = context.new_page()
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(HOST, wait_until="domcontentloaded", timeout=30000)
+    page.locator("#salon-mobile").wait_for(state="visible", timeout=18000)
+    page.wait_for_function("!document.documentElement.classList.contains('br-booting')")
+
+    hint = page.locator(".tn22-worklink").evaluate("(e)=>({name:getComputedStyle(e).animationName,duration:getComputedStyle(e).animationDuration})")
+    assert hint["name"] == "tanem-gallery-hint" and "7s" in hint["duration"], hint
+
+    page.locator(".tn22-cta").click()
+    panel = page.locator("#tn13BookSheet .tn13-panel")
+    page.locator("#tn13BookSheet.open").wait_for(state="visible")
+    booking_motion = panel.evaluate("(e)=>({duration:getComputedStyle(e).transitionDuration,property:getComputedStyle(e).transitionProperty,transform:getComputedStyle(e).transform})")
+    assert "0.44s" in booking_motion["duration"] and "transform" in booking_motion["property"], booking_motion
+    page.locator("#tn13BookClose").click()
+    page.wait_for_function("!document.querySelector('#tn13BookSheet').classList.contains('closing')")
+
+    page.locator('[data-mid="direction-1"]').click()
+    shell = page.locator(".tn22-master-shell")
+    page.locator(".tn22-master-page.open").wait_for(state="visible")
+    master_motion = shell.evaluate("(e)=>({duration:getComputedStyle(e).transitionDuration,property:getComputedStyle(e).transitionProperty,transform:getComputedStyle(e).transform})")
+    assert "0.52s" in master_motion["duration"] and "transform" in master_motion["property"], master_motion
+    page.locator(".tn22-back").click()
+    page.wait_for_function("document.querySelector('.tn22-master-page').classList.contains('closing')")
+    page.wait_for_function("!document.querySelector('.tn22-master-page').classList.contains('closing')")
+
+    page.locator(".tn22-port-all").click()
+    gallery = page.locator("#tn13Gallery")
+    page.locator("#tn13Gallery.open").wait_for(state="visible")
+    gallery_motion = gallery.evaluate("(e)=>({duration:getComputedStyle(e).transitionDuration,property:getComputedStyle(e).transitionProperty,transform:getComputedStyle(e).transform})")
+    assert "0.48s" in gallery_motion["duration"] and "transform" in gallery_motion["property"], gallery_motion
+    page.locator("#tn13Gallery .tn22-gallery-back").click()
+    page.wait_for_function("!document.querySelector('#tn13Gallery').classList.contains('closing')")
+
+    air = page.locator('[data-tanem-service-id="service-001"]').first
+    air.locator("summary").click()
+    page.wait_for_function("document.querySelector('[data-tanem-service-id=service-001] .tanem-options-panel').getAnimations().some(a=>a.effect&&a.effect.getTiming().duration===260)")
+    assert not errors, errors
+    context.close()
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--engine", choices=["chromium", "webkit"], default="chromium")
@@ -259,7 +386,12 @@ def main():
                 check(browser, *case)
         finally:
             browser.close()
-    print("PASS actual production site on desktop, phone and touch tablet")
+        motion_browser = getattr(playwright, args.engine).launch(headless=True)
+        try:
+            check_motion(motion_browser)
+        finally:
+            motion_browser.close()
+    print("PASS actual production site on desktop, phone and touch tablet, including motion")
 
 
 if __name__ == "__main__":

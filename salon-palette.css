@@ -997,8 +997,8 @@ html[data-br-device] :is(#salon-desktop-v1,#salon-mobile) .tanem-service-tariffs
 html[data-br-device] :is(#salon-desktop-v1,#salon-mobile) .tanem-service-tariffs>div{display:contents!important}
 html[data-br-device] :is(#salon-desktop-v1,#salon-mobile) .tanem-service-tariffs dt{grid-column:1!important;min-width:0!important;max-width:24ch!important;margin:0!important;padding:0!important;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important}
 html[data-br-device] :is(#salon-desktop-v1,#salon-mobile) .tanem-service-tariffs dd{grid-column:2!important;align-self:baseline!important;margin:0!important;padding:0!important;white-space:nowrap!important;text-align:right!important;font:600 14px/1.5 Manrope,Arial,sans-serif!important;font-variant-numeric:tabular-nums!important}
-html[data-br-device] :is(#salon-desktop-v1,#salon-mobile) .tanem-service-side{grid-column:2!important;grid-row:1!important;align-self:start!important;justify-self:end!important;align-items:center!important;gap:12px!important;padding-top:3px!important}
-html[data-br-device] :is(#salon-desktop-v1,#salon-mobile) .tanem-service-card:has(.tanem-service-options) .tanem-service-side{align-self:start!important}
+html[data-br-device] :is(#salon-desktop-v1,#salon-mobile) .tanem-service-side{grid-column:2!important;grid-row:1!important;align-self:center!important;justify-self:end!important;align-items:center!important;gap:12px!important;padding-top:0!important}
+html[data-br-device] :is(#salon-desktop-v1,#salon-mobile) .tanem-service-card:has(.tanem-service-options) .tanem-service-side{align-self:center!important}
 html[data-br-device] :is(#salon-desktop-v1,#salon-mobile) .tanem-service-description{grid-column:1!important;grid-row:3!important;margin-top:10px!important;pointer-events:none!important;color:#c4c0bc!important}
 html[data-br-device] :is(#salon-desktop-v1,#salon-mobile) .tanem-service-description p{font:400 14px/1.55 Manrope,Arial,sans-serif!important}
 html[data-br-device] :is(#salon-desktop-v1,#salon-mobile) .tanem-service-more{font-size:14px!important;min-height:32px!important;text-decoration:none!important}
