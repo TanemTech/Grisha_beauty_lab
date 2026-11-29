@@ -1182,14 +1182,7 @@ html[data-br-device] :is(#salon-desktop-v1,#salon-mobile) .tanem-service-options
   content:'→'!important;display:inline-block!important;flex:0 0 auto!important;margin:0 0 0 1px!important;
   padding:0!important;border:0!important;color:currentColor!important;
   font:500 14px/1 Manrope,Arial,sans-serif!important;
-  transform:rotate(0deg)!important;transition:transform .2s ease!important;
-}
-html[data-br-device] :is(#salon-desktop-v1,#salon-mobile) .tanem-service-options[open] .tanem-options-label::after{
-  transform:rotate(90deg)!important;
-}
-/* Use the component's explicit state as well as the native details attribute. */
-html[data-br-device="desktop"] #salon-desktop-v1 .tanem-service-options[data-expanded="true"] .tanem-options-label::after,html[data-br-device="mobile"] #salon-mobile .tanem-service-options[data-expanded="true"] .tanem-options-label::after{
-  transform:rotate(90deg)!important;
+  transform:rotate(var(--tanem-arrow-rotation,0deg))!important;transition:transform .2s ease!important;
 }
 html[data-br-device] :is(#salon-desktop-v1,#salon-mobile) .tanem-master-price-list .tanem-service-options .tanem-options-label{
   color:#655b52!important;border-bottom-color:#655b52!important;

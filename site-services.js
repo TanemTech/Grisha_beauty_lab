@@ -77,6 +77,7 @@
         const updateLabel=expanded=>{
           summary.setAttribute('aria-expanded',String(expanded));
           options.dataset.expanded=String(expanded);
+          summary.querySelector('.tanem-options-label')?.style.setProperty('--tanem-arrow-rotation',expanded?'90deg':'0deg');
         };
         options.open=initialExpanded;
         panel.hidden=!initialExpanded;

@@ -39,10 +39,7 @@ html[data-br-device="mobile"] #salon-mobile .tanem-service-options .tanem-option
   content:'→'!important;display:inline-block!important;flex:0 0 auto!important;margin:0 0 0 1px!important;
   padding:0!important;border:0!important;color:currentColor!important;
   font:500 14px/1 Manrope,Arial,sans-serif!important;
-  transform:rotate(0deg)!important;transition:transform .2s ease!important;
-}
-html[data-br-device="mobile"] #salon-mobile .tanem-service-options[open] .tanem-options-label::after{
-  transform:rotate(90deg)!important;
+  transform:rotate(var(--tanem-arrow-rotation,0deg))!important;transition:transform .2s ease!important;
 }
 html[data-br-device="mobile"] #salon-mobile .tanem-master-price-list .tanem-options-label{
   color:#655b52!important;border-bottom-color:#655b52!important;
