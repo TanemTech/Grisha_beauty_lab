@@ -166,7 +166,7 @@ def check(browser, width, height, mobile, language):
         closed_arrow = air.locator(".tanem-options-label").evaluate("(e)=>getComputedStyle(e,'::after').transform")
         air.locator("summary").click()
         assert air.locator("details").get_attribute("open") is not None
-        page.wait_for_function("(()=>{const e=document.querySelector('[data-tanem-service-id=service-001] .tanem-options-label');if(!e)return false;const m=new DOMMatrixReadOnly(getComputedStyle(e,'::after').transform);return m.b>.98&&m.c<-.98})()", timeout=1200)
+        page.wait_for_function("(()=>{const e=document.querySelector('[data-tanem-service-id=service-001] .tanem-options-label');if(!e)return false;const m=new DOMMatrixReadOnly(getComputedStyle(e,'::after').transform);return Math.abs(m.a)<.02&&m.b>.98&&m.c<-.98&&Math.abs(m.d)<.02})()", timeout=1200)
         open_arrow = air.locator(".tanem-options-label").evaluate("(e)=>{const m=new DOMMatrixReadOnly(getComputedStyle(e,'::after').transform);return {a:m.a,b:m.b,c:m.c,d:m.d,expanded:e.closest('.tanem-service-options').dataset.expanded,rotation:e.style.getPropertyValue('--tanem-arrow-rotation')}}")
         assert open_arrow["expanded"] == "true" and open_arrow["rotation"] == "90deg" and abs(open_arrow["a"]) < .02 and open_arrow["b"] > .98 and open_arrow["c"] < -.98 and abs(open_arrow["d"]) < .02, (closed_arrow,open_arrow)
         rows = air.locator(".tanem-service-tariffs > div")
@@ -357,6 +357,18 @@ def check_motion(browser):
 
     hint = page.locator(".tn22-worklink").evaluate("(e)=>({name:getComputedStyle(e).animationName,duration:getComputedStyle(e).animationDuration})")
     assert hint["name"] == "tanem-gallery-hint" and "7s" in hint["duration"], hint
+
+    # Rotate an already open page without reloading the mobile bundle.
+    hero = page.locator("#tn13Top")
+    work_link = hero.locator(".tn22-worklink")
+    page.set_viewport_size({"width": 844, "height": 390})
+    page.wait_for_function("Math.abs(document.querySelector('#tn13Top').offsetHeight - innerHeight) <= 2")
+    hero_box, work_box = hero.bounding_box(), work_link.bounding_box()
+    title_box = hero.locator(".tn22-title").bounding_box()
+    assert work_box["y"] + work_box["height"] <= hero_box["y"] + hero_box["height"], work_box
+    assert abs(title_box["x"] + title_box["width"] / 2 - (hero_box["x"] + hero_box["width"] / 2)) <= 2, title_box
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.wait_for_function("Math.abs(document.querySelector('#tn13Top').offsetHeight - innerHeight) <= 2")
 
     data = page.evaluate("window.TANEM_SITE_DATA")
     # Only the actual client has clickable direction profiles. The fixture has neutral cards.
