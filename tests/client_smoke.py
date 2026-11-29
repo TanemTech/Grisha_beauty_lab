@@ -219,15 +219,33 @@ def check(browser, width, height, mobile, language):
         assert not any("супердлинные при расходе 60" in str(service).lower() for service in data["services"])
 
         avatars = page.locator(".std-master-avatar" if desktop else ".tn22-master-circle").evaluate_all("(els)=>els.filter(e=>e.getClientRects().length&&e.closest('button')).map(e=>e.getBoundingClientRect().top)")
-        assert len(avatars) == len(directions) and max(avatars)-min(avatars) <= 1, avatars
         team_cards = page.locator("#salonDesktopTeam [data-desktop-master]" if desktop else "#tn13Team [data-mid]")
         assert team_cards.count() == len(directions)
+        if desktop:
+            # Desktop team cards are intentionally paged four at a time in a 2x2 grid.
+            assert len(avatars) == min(4,len(directions)), avatars
+            rows = []
+            for y in sorted(avatars):
+                if not rows or abs(y-rows[-1][0]) > 1:
+                    rows.append([y])
+                else:
+                    rows[-1].append(y)
+            assert len(rows) == 2 and all(len(row)==2 and max(row)-min(row)<=1 for row in rows), avatars
+        else:
+            # Mobile team is a single horizontal strip; long role text must not push avatars down.
+            assert len(avatars) == len(directions) and max(avatars)-min(avatars) <= 1, avatars
 
         # Exhaustively open all direction profiles on the canonical desktop and phone
-        # sizes. Other viewports still exercise the first profile for responsive smoke.
+        # sizes. Desktop uses its visible four-card pages; other viewports exercise the first profile.
         profile_directions = directions if language == "ru" and (width,height) in ((1366,900),(390,844)) else directions[:1]
-        for direction in profile_directions:
+        for profile_index,direction in enumerate(profile_directions):
+            if desktop and profile_index == 4:
+                next_page = page.locator("#salonDesktopTeam .tanem-team-controls [data-turn='1']")
+                assert next_page.count() == 1
+                next_page.click()
+                page.wait_for_function("document.querySelectorAll('#salonDesktopTeam .std-master[hidden]').length===4", timeout=5000)
             master = page.locator(f'[data-desktop-master="{direction["id"]}"]' if desktop else f'[data-mid="{direction["id"]}"]').first
+            master.wait_for(state="visible", timeout=10000)
             master.click()
             overlay = page.locator("#stdMasterOverlay" if desktop else ".tn22-master-page")
             overlay.locator(".tanem-master-head").wait_for(state="visible")
@@ -342,6 +360,7 @@ def check_motion(browser):
 
     # The profile transition is tested with normal motion, then booking is opened
     # from inside that profile to verify nested scroll-lock restoration.
+    page.locator("#tn13Team").scroll_into_view_if_needed()
     master_card = page.locator('[data-mid="direction-1"]')
     master_card.wait_for(state="visible", timeout=15000)
     master_card.click()
