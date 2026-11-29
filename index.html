@@ -34,10 +34,10 @@ html.br-booting #salon-mobile,html.br-booting #salon-desktop-v1{visibility:hidde
 @media(prefers-reduced-motion:reduce){#brBootIntro{transition:none!important}}
 </style>
 <link rel="stylesheet" href="desktop.css?v=salon-20261003-v2" media="(hover:hover) and (pointer:fine), (min-width:1024px)">
-<link rel="stylesheet" href="salon-palette.css?v=beauty-lab-review-v3" media="(hover:hover) and (pointer:fine), (min-width:1024px)">
+<link rel="stylesheet" href="salon-palette.css?v=beauty-lab-responsive-v8" media="(hover:hover) and (pointer:fine), (min-width:1024px)">
 <script src="site-data.js?v=beauty-lab-review-v3"></script>
 <script src="site-regions.js?v=salon-final-20260928-v2"></script>
-<script src="site-services.js?v=beauty-lab-review-v3"></script>
+<script src="site-services.js?v=beauty-lab-responsive-no-desc-v8"></script>
 <script>
 (()=>{
  const desktop=!!(window.matchMedia&&(matchMedia('(hover:hover) and (pointer:fine)').matches||matchMedia('(min-width:1024px)').matches));
@@ -50,16 +50,16 @@ html.br-booting #salon-mobile,html.br-booting #salon-desktop-v1{visibility:hidde
   document.head.appendChild(css);
   const beautyLabPatch=document.createElement('link');
   beautyLabPatch.rel='stylesheet';
-  beautyLabPatch.href='beauty-lab-mobile.css?v=20261126-v1';
+  beautyLabPatch.href='beauty-lab-mobile.css?v=beauty-lab-options-v4';
   document.head.appendChild(beautyLabPatch);
   const preload=document.createElement('link');
   preload.rel='preload';
   preload.as='style';
-  preload.href='mobile-overrides.css?v=salon-20261003-v5';
+  preload.href='mobile-overrides.css?v=salon-20261129-v1';
   const palettePreload=document.createElement('link');
   palettePreload.rel='preload';
   palettePreload.as='style';
-  palettePreload.href='salon-palette.css?v=beauty-lab-review-v3';
+  palettePreload.href='salon-palette.css?v=beauty-lab-responsive-v8';
   document.head.appendChild(palettePreload);
   document.head.appendChild(preload);
  }
@@ -114,10 +114,10 @@ html.br-booting #salon-mobile,html.br-booting #salon-desktop-v1{visibility:hidde
    }else ready();
  }
  const script=document.createElement('script');
- script.src=desktop?'desktop.js?v=beauty-lab-review-v3':'mobile.js?v=beauty-lab-review-v3';
+ script.src=desktop?'desktop.js?v=beauty-lab-responsive-v7':'mobile.js?v=beauty-lab-responsive-v9';
  script.async=false;script.onload=()=>{
    const runtime=document.createElement('script');
-   runtime.src='site-runtime.js?v=beauty-lab-review-v3';
+   runtime.src='site-runtime.js?v=beauty-lab-responsive-v7';
    runtime.async=false;runtime.onload=loaded;
    runtime.onerror=()=>{if(closed)error.classList.add('is-visible')};
    document.body.appendChild(runtime);

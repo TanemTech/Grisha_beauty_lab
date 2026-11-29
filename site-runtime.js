@@ -274,12 +274,22 @@
         const fitSingleTitle=()=>{
           if(mobileTitle.textContent.trim()!==cleanName)return;
           mobileTitle.style.setProperty('--hero-single-max',baseMax+'px');
-          const available=mobileTitle.clientWidth,rendered=mobileTitle.scrollWidth;
-          if(available>0&&rendered>available+1){
-            const fitted=Math.max(34,Math.floor(baseMax*(available/rendered)*.96));
+          for(let pass=0;pass<3;pass++){
+            const available=mobileTitle.clientWidth,rendered=mobileTitle.scrollWidth;
+            if(!(available>0&&rendered>available+1))break;
+            const currentSize=parseFloat(getComputedStyle(mobileTitle).fontSize)||baseMax;
+            const fitted=Math.max(30,Math.floor(currentSize*(available/rendered)*.96));
+            if(fitted>=currentSize)break;
             mobileTitle.style.setProperty('--hero-single-max',fitted+'px');
           }
         };
+        mobileTitle._tanemFitSingleTitle=fitSingleTitle;
+        if(!mobileTitle.dataset.tanemFitResizeBound){
+          const refit=()=>requestAnimationFrame(()=>mobileTitle._tanemFitSingleTitle?.());
+          window.addEventListener('resize',refit,{passive:true});
+          window.visualViewport?.addEventListener('resize',refit,{passive:true});
+          mobileTitle.dataset.tanemFitResizeBound='true';
+        }
         requestAnimationFrame(fitSingleTitle);
         if(document.fonts?.ready)document.fonts.ready.then(()=>requestAnimationFrame(fitSingleTitle)).catch(()=>{});
       }
