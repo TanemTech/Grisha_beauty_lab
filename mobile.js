@@ -30,15 +30,29 @@
   document.body.appendChild(root);
 
   const bookSheet=root.querySelector('#tn13BookSheet');
-  let bookCloseTimer=0;
+  let bookCloseTimer=0,bookPreviousOverflow=null;
+  const restoreBookOverflow=()=>{
+    if(bookPreviousOverflow===null)return;
+    document.body.style.overflow=bookPreviousOverflow;
+    bookPreviousOverflow=null;
+  };
   const closeBook=()=>{
     if(!bookSheet.classList.contains('open'))return;
     bookSheet.classList.add('closing');
     bookSheet.classList.remove('open');
     clearTimeout(bookCloseTimer);
-    bookCloseTimer=setTimeout(()=>bookSheet.classList.remove('closing'),440);
+    bookCloseTimer=setTimeout(()=>{
+      bookSheet.classList.remove('closing');
+      restoreBookOverflow();
+    },440);
   };
-  bookSheet.addEventListener('tanem:book-open',()=>{clearTimeout(bookCloseTimer);bookSheet.classList.remove('closing');bookSheet.classList.add('open');document.body.style.overflow='hidden'});
+  bookSheet.addEventListener('tanem:book-open',()=>{
+    clearTimeout(bookCloseTimer);
+    if(bookPreviousOverflow===null)bookPreviousOverflow=document.body.style.overflow;
+    bookSheet.classList.remove('closing');
+    bookSheet.classList.add('open');
+    document.body.style.overflow='hidden';
+  });
   root.querySelector('#tn13BookClose').addEventListener('click',closeBook);
   bookSheet.addEventListener('click',event=>{if(event.target===bookSheet)closeBook()});
   document.addEventListener('keydown',event=>{if(event.key==='Escape'&&bookSheet.classList.contains('open'))closeBook()});

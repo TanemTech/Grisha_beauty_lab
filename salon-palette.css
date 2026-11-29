@@ -1187,6 +1187,11 @@ html[data-br-device] :is(#salon-desktop-v1,#salon-mobile) .tanem-service-options
 html[data-br-device] :is(#salon-desktop-v1,#salon-mobile) .tanem-service-options[open] .tanem-options-label::after{
   transform:rotate(90deg)!important;
 }
+/* Use the component's explicit state as well as the native details attribute. */
+html[data-br-device="desktop"] #salon-desktop-v1 .tanem-service-options[data-expanded="true"] .tanem-options-label::after,
+html[data-br-device="mobile"] #salon-mobile .tanem-service-options[data-expanded="true"] .tanem-options-label::after{
+  transform:rotate(90deg)!important;
+}
 html[data-br-device] :is(#salon-desktop-v1,#salon-mobile) .tanem-master-price-list .tanem-service-options .tanem-options-label{
   color:#655b52!important;border-bottom-color:#655b52!important;
 }

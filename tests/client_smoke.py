@@ -166,8 +166,8 @@ def check(browser, width, height, mobile, language):
         closed_arrow = air.locator(".tanem-options-label").evaluate("(e)=>getComputedStyle(e,'::after').transform")
         air.locator("summary").click()
         assert air.locator("details").get_attribute("open") is not None
-        open_arrow = air.locator(".tanem-options-label").evaluate("(e)=>{const m=new DOMMatrixReadOnly(getComputedStyle(e,'::after').transform);return {a:m.a,b:m.b,c:m.c,d:m.d}}")
-        assert abs(open_arrow["a"]) < .02 and open_arrow["b"] > .98 and open_arrow["c"] < -.98 and abs(open_arrow["d"]) < .02, (closed_arrow,open_arrow)
+        open_arrow = air.locator(".tanem-options-label").evaluate("(e)=>{const m=new DOMMatrixReadOnly(getComputedStyle(e,'::after').transform);return {a:m.a,b:m.b,c:m.c,d:m.d,expanded:e.closest('.tanem-service-options').dataset.expanded}}")
+        assert open_arrow["expanded"] == "true" and abs(open_arrow["a"]) < .02 and open_arrow["b"] > .98 and open_arrow["c"] < -.98 and abs(open_arrow["d"]) < .02, (closed_arrow,open_arrow)
         rows = air.locator(".tanem-service-tariffs > div")
         assert rows.count() == 4
         bounds = rows.evaluate_all("(els)=>els.map(e=>{const a=e.querySelector('dt'),b=e.querySelector('dd');return {h:a.getBoundingClientRect().height,line:parseFloat(getComputedStyle(a).lineHeight),labelRight:a.getBoundingClientRect().right,priceLeft:b.getBoundingClientRect().left,priceRight:b.getBoundingClientRect().right}})")
@@ -346,6 +346,7 @@ def check_motion(browser):
     assert "0.44s" in booking_motion["duration"] and "transform" in booking_motion["property"], booking_motion
     page.locator("#tn13BookClose").click()
     page.wait_for_function("!document.querySelector('#tn13BookSheet').classList.contains('closing')")
+    assert page.evaluate("document.body.style.overflow") == "", "closing the booking sheet must restore the previous page scroll state"
 
     page.locator('[data-mid="direction-1"]').click()
     shell = page.locator(".tn22-master-shell")

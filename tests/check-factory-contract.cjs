@@ -155,6 +155,8 @@ const showAllServicesTab=count=>count<=25;
 assert.equal(showAllServicesTab(25),true,'25 services must retain All');
 assert.equal(showAllServicesTab(26),false,'26 services must hide All');
 assert(palette.includes("content:'→'")&&palette.includes('transform:rotate(90deg)!important'),'tariff disclosure arrow must point right then down');
+assert(palette.includes('.tanem-service-options[data-expanded="true"] .tanem-options-label::after'),'open tariff arrow must follow the explicit component state in WebKit');
+assert(mobile.includes('bookPreviousOverflow')&&mobile.includes('restoreBookOverflow()'),'mobile booking sheet must restore the previous scroll lock when closed');
 assert(palette.includes('html[data-br-device] :is(#salon-desktop-v1,#salon-mobile) .tanem-service-options .tanem-options-label'),'tariff text styling must override the older pill rule on desktop, mobile and master cards');
 assert(palette.includes('border-bottom:1px solid currentColor!important')&&palette.includes("content:'→'!important"),'desktop tariff link must be underlined text with a right arrow');
 assert(mobilePalette.includes('.tanem-service-options .tanem-options-label')&&mobilePalette.includes('border-bottom:1px solid currentColor!important')&&mobilePalette.includes("content:'→'!important"),'mobile tariff link must also be underlined text with a right arrow');
