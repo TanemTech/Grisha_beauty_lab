@@ -208,7 +208,8 @@ def check_eva_components(browser, mobile, width):
     service_list = "#tn13Services" if mobile else "#stdServiceList"
     option = page.locator(f'{service_list} [data-tanem-service-id="care"] summary')
     expect(option.locator(".tanem-options-label")).to_have_text("Стоимость по длине")
-    assert option.locator(".tanem-options-label").evaluate("(e)=>getComputedStyle(e,'::after').content.includes('→')")
+    option_style = option.locator(".tanem-options-label").evaluate("(e)=>({underline:parseFloat(getComputedStyle(e).borderBottomWidth),arrow:getComputedStyle(e,'::after').content})")
+    assert option_style["underline"] >= 1 and "→" in option_style["arrow"], option_style
     option.click()
     assert option.get_attribute("aria-expanded") == "true"
     assert option.locator(".tanem-options-label").evaluate("(e)=>getComputedStyle(e,'::after').transform!=='none'")
@@ -232,6 +233,10 @@ def check_eva_components(browser, mobile, width):
     assert panel.locator(".tanem-master-price-list .tanem-service-card:visible").count() == 7
     assert panel.locator('[data-tanem-service-id="haircut"]').count() == 0
     assert panel.locator(".tanem-master-review").count() == 1
+    master_options = panel.locator(".tanem-master-price-list .tanem-service-options")
+    if master_options.count():
+        master_link_style = master_options.first.locator(".tanem-options-label").evaluate("(e)=>({underline:parseFloat(getComputedStyle(e).borderBottomWidth),color:getComputedStyle(e).color,arrow:getComputedStyle(e,'::after').content})")
+        assert master_link_style["underline"] >= 1 and master_link_style["color"] == "rgb(101, 91, 82)" and "→" in master_link_style["arrow"], master_link_style
     assert panel.locator("[data-master-work]").count() == (4 if mobile else 6)
     booking_button=panel.locator(".tanem-service-book").first
     booking_button.evaluate("(e)=>e.click()")

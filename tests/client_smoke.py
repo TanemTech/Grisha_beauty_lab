@@ -206,7 +206,8 @@ def check(browser, width, height, mobile, language):
         assert overlay.locator("[data-master-gallery]").count()==1
         master_options=overlay.locator(".tanem-service-options")
         if master_options.count():
-            assert master_options.first.locator(".tanem-options-label").evaluate("(e)=>getComputedStyle(e,'::after').content.includes('→')")
+            master_link_style = master_options.first.locator(".tanem-options-label").evaluate("(e)=>({underline:parseFloat(getComputedStyle(e).borderBottomWidth),color:getComputedStyle(e).color,arrow:getComputedStyle(e,'::after').content})")
+            assert master_link_style["underline"] >= 1 and master_link_style["color"] == "rgb(101, 91, 82)" and "→" in master_link_style["arrow"], master_link_style
         overlay.locator("#stdMasterPageClose" if desktop else ".tn22-back").click()
         if not desktop:
             page.wait_for_function("!document.querySelector('.tn22-master-page').classList.contains('closing')")

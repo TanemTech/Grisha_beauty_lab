@@ -12,3 +12,37 @@ html[data-br-device="mobile"] :is(#stdOpenGallery,#stdStickyGalleryOpen,#stdView
 @media(prefers-reduced-motion:reduce){html[data-br-device="mobile"] #salon-mobile .tn22-master-shell{transform:none!important;opacity:1!important;transition:none!important}html[data-br-device="mobile"] :is(#stdOpenGallery,#stdStickyGalleryOpen,#stdViewWorks,#stdViewGallery,.tn22-port-all,.tn22-worklink,.tn22-view-gallery,[data-master-gallery]){animation:none!important}html[data-br-device="mobile"] #salon-mobile .tanem-options-label::after{transition:none!important}}
 
 @keyframes tanem-gallery-hint{0%,82%,100%{filter:brightness(1)}90%{filter:brightness(1.075)}}
+
+
+/* Beauty Lab mobile: tariff disclosure is plain underlined text, not a pill. */
+html[data-br-device="mobile"] #salon-mobile .tanem-service-options{
+  display:block!important;width:max-content!important;max-width:100%!important;margin:0!important;pointer-events:auto!important;
+}
+html[data-br-device="mobile"] #salon-mobile .tanem-service-options summary{
+  position:relative!important;z-index:3!important;display:inline-flex!important;align-items:center!important;
+  width:max-content!important;max-width:100%!important;min-height:28px!important;
+  margin:0!important;padding:2px 0 3px!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;text-decoration:none!important;
+  overflow:visible!important;pointer-events:auto!important;cursor:pointer!important;
+}
+html[data-br-device="mobile"] #salon-mobile .tanem-service-options summary::after{content:none!important}
+html[data-br-device="mobile"] #salon-mobile .tanem-service-options .tanem-options-label{
+  display:inline-flex!important;align-items:center!important;gap:7px!important;
+  color:#dedbd7!important;-webkit-text-fill-color:currentColor!important;
+  background:none!important;background-image:none!important;border:0!important;
+  border-bottom:1px solid currentColor!important;padding:0 0 2px!important;margin:0!important;
+  font:500 13px/1.35 Manrope,Arial,sans-serif!important;white-space:nowrap!important;
+  text-decoration:none!important;animation:none!important;
+}
+html[data-br-device="mobile"] #salon-mobile .tanem-service-options .tanem-options-label::after{
+  content:'→'!important;display:inline-block!important;flex:0 0 auto!important;margin:0 0 0 1px!important;
+  padding:0!important;border:0!important;color:currentColor!important;
+  font:500 14px/1 Manrope,Arial,sans-serif!important;
+  transform:rotate(0deg)!important;transition:transform .2s ease!important;
+}
+html[data-br-device="mobile"] #salon-mobile .tanem-service-options[open] .tanem-options-label::after{
+  transform:rotate(90deg)!important;
+}
+html[data-br-device="mobile"] #salon-mobile .tanem-master-price-list .tanem-options-label{
+  color:#655b52!important;border-bottom-color:#655b52!important;
+}
