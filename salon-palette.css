@@ -1169,7 +1169,7 @@ html[data-br-device] :is(#salon-desktop-v1,#salon-mobile) .tanem-service-options
   overflow:visible!important;pointer-events:auto!important;cursor:pointer!important;
 }
 html[data-br-device] :is(#salon-desktop-v1,#salon-mobile) .tanem-service-options summary::after{content:none!important}
-html[data-br-device] :is(#salon-desktop-v1,#salon-mobile) .tanem-options-label{
+html[data-br-device] :is(#salon-desktop-v1,#salon-mobile) .tanem-service-options .tanem-options-label{
   display:inline-flex!important;align-items:center!important;gap:7px!important;
   color:#dedbd7!important;-webkit-text-fill-color:currentColor!important;
   background:none!important;background-image:none!important;border:0!important;
@@ -1177,7 +1177,7 @@ html[data-br-device] :is(#salon-desktop-v1,#salon-mobile) .tanem-options-label{
   font:500 13px/1.35 Manrope,Arial,sans-serif!important;white-space:nowrap!important;
   text-decoration:none!important;animation:none!important;
 }
-html[data-br-device] :is(#salon-desktop-v1,#salon-mobile) .tanem-options-label::after{
+html[data-br-device] :is(#salon-desktop-v1,#salon-mobile) .tanem-service-options .tanem-options-label::after{
   content:'→'!important;display:inline-block!important;flex:0 0 auto!important;margin:0 0 0 1px!important;
   padding:0!important;border:0!important;color:currentColor!important;
   font:500 14px/1 Manrope,Arial,sans-serif!important;
@@ -1186,7 +1186,7 @@ html[data-br-device] :is(#salon-desktop-v1,#salon-mobile) .tanem-options-label::
 html[data-br-device] :is(#salon-desktop-v1,#salon-mobile) .tanem-service-options[open] .tanem-options-label::after{
   transform:rotate(90deg)!important;
 }
-html[data-br-device] :is(#salon-desktop-v1,#salon-mobile) .tanem-master-price-list .tanem-options-label{
+html[data-br-device] :is(#salon-desktop-v1,#salon-mobile) .tanem-master-price-list .tanem-service-options .tanem-options-label{
   color:#655b52!important;border-bottom-color:#655b52!important;
 }
 #salonDesktopAbout .dct-about-rating-star,html[data-br-device="mobile"] #salon-mobile #tn38About .tn42-rating .tn42-rating-star{
